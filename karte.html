@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sonnenstand – Schattenkarte</title>
+<meta name="description" content="Sonne und Schatten auf der Landeskarte für jeden Tag und jede Uhrzeit, berechnet aus swisstopo-Höhenmodellen.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://wmts.geo.admin.ch; connect-src https://3d.geo.admin.ch https://data.geo.admin.ch https://api3.geo.admin.ch; worker-src 'self' blob:; base-uri 'none'; form-action 'none'">
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css?v=202612062037">
+<link rel="stylesheet" href="css/style.css?v=202612062037">
+</head>
+<body class="page-karte">
+<header>
+  <h1>Sonnenstand</h1>
+  <nav class="tabs"><a href="index.html">Sonne an einem Punkt</a><a href="karte.html" aria-current="page">Schattenkarte</a></nav>
+</header>
+<main>
+  <section class="mapwrap">
+    <div class="searchbox">
+      <input id="search" type="search" placeholder="Adresse oder Ort suchen …" autocomplete="off" aria-label="Adresse suchen">
+      <ul id="results" class="results"></ul>
+    </div>
+    <div id="map" class="map-tall" aria-label="Schattenkarte"></div>
+    <p class="coords"><span id="status" class="status" role="status"></span></p>
+  </section>
+
+  <section class="controls">
+    <div class="timerow">
+      <span id="clock" class="clock">12:00</span>
+      <button id="play" type="button" class="play">▶ Tag abspielen (12 s)</button>
+      <span id="sunInfo" class="small"></span>
+    </div>
+    <input id="time" type="range" min="0" max="1439" step="1" value="720" aria-label="Uhrzeit">
+    <div class="hours" aria-hidden="true"><span style="left:0%">0h</span><span style="left:25%">6h</span><span style="left:50%">12h</span><span style="left:75%">18h</span><span style="left:100%">24h</span></div>
+
+    <div class="daterow">
+      <button id="prevDay" type="button" aria-label="Vorheriger Tag">‹</button>
+      <input id="date" type="date" aria-label="Datum">
+      <button id="nextDay" type="button" aria-label="Nächster Tag">›</button>
+      <span id="dateLabel" class="datelabel"></span>
+    </div>
+    <input id="day" type="range" min="0" max="364" step="1" aria-label="Tag im Jahr">
+    <div id="months" class="months" aria-hidden="true"></div>
+
+    <div class="toolbar">
+      <div class="segwrap"><span class="seglab">Bäume/Gebäude</span>
+        <div id="tObst" class="seg" role="group" aria-label="Bäume und Gebäude"><button type="button" data-v="on" aria-pressed="true">Ein</button><button type="button" data-v="off" aria-pressed="false">Aus</button></div></div>
+    </div>
+    <div class="legend"><span class="sw sw-sunmap"></span>Sonne <span class="sw sw-shadow"></span>Schatten <span class="sw sw-night"></span>Nacht</div>
+    <p id="meta" class="small meta"></p>
+  </section>
+
+  <section class="about">
+    <h2>So wird gerechnet</h2>
+    <ul class="small">
+      <li>Für jedes Bildpixel verfolgt die Grafikkarte einen Strahl Richtung Sonne und prüft, ob Gelände, Bäume oder Gebäude im Weg sind.</li>
+      <li>Bäume/Gebäude: <a href="https://www.swisstopo.admin.ch/en/height-model-swisssurface3d-raster" target="_blank" rel="noopener">swissSURFACE3D Raster</a> (1–2 m), nur bei Ausschnitten bis ca. 3 km. Sonst Gelände aus dem <a href="https://docs.geo.admin.ch/visualize-data/terrain-service.html" target="_blank" rel="noopener">swisstopo Terrain-Dienst</a>.</li>
+      <li>Umgebung: Gelände bis 20 km um den Ausschnitt; noch fernere Berge (bis 150 km) werden vereinfacht vom Kartenmittelpunkt aus berücksichtigt.</li>
+      <li>Sonnenstand am Kartenmittelpunkt, scheinbare Höhe inkl. Refraktion, Zeiten in Schweizer Ortszeit. Kein Wetter. Prototyp: Werte sind Näherungen.</li>
+    </ul>
+  </section>
+</main>
+<footer>
+  Daten © <a href="https://www.swisstopo.admin.ch/" target="_blank" rel="noopener">swisstopo</a> ·
+  Karte: <a href="https://leafletjs.com/" target="_blank" rel="noopener">Leaflet</a> ·
+  <a href="https://github.com/mycredoS/Sonnenstand" target="_blank" rel="noopener">Quellcode</a>
+</footer>
+<script src="vendor/leaflet/leaflet.js?v=202612062037"></script>
+<script src="vendor/geotiff/geotiff.js?v=202612062037"></script>
+<script type="module" src="js/karte.js?v=202612062037"></script>
+</body>
+</html>
