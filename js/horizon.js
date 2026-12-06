@@ -29,9 +29,9 @@ function dest(lat, lon, azDeg, d) {
   return [p2 * DEG, l2 * DEG];
 }
 
-function bandLevel(d) {
-  for (const [a, b, z] of BANDS) if (d >= a && d < b) return z;
-  return BANDS[BANDS.length - 1][2];
+function bandLevel(bands, d) {
+  for (const [a, b, z] of bands) if (d >= a && d < b) return z;
+  return bands[bands.length - 1][2];
 }
 
 const tick = () => new Promise((r) => setTimeout(r, 0));
@@ -45,11 +45,13 @@ export async function computeHorizon(lat, lon, opts = {}) {
   const dsmRadius = opts.dsmRadius ?? 1000;
   const ignore = opts.ignoreRadius ?? 15;
   const status = opts.onStatus || (() => {});
+  const bands = opts.bands || BANDS;
+  const dMax = bands[bands.length - 1][1];
   const t0 = performance.now();
 
   status('Lade Gelände …');
   let tiles = 0, bytes = 0;
-  for (const [a, b, z] of BANDS) {
+  for (const [a, b, z] of bands) {
     const r = await terrain.prefetchRing(lat, lon, z, a, b, (d, n) => status(`Lade Gelände (Stufe ${z}): ${d}/${n}`));
     tiles += r.count; bytes += r.bytes;
   }
@@ -93,9 +95,9 @@ export async function computeHorizon(lat, lon, opts = {}) {
     const sa = Math.sin(az * RAD), ca = Math.cos(az * RAD);
     // Gelände
     let best = -90, bestD = 0;
-    for (let d = 20; d < BANDS[BANDS.length - 1][1];) {
+    for (let d = 20; d < dMax;) {
       const [la, lo] = d < 20000 ? [lat + (d * ca) / 111320, lon + (d * sa) / (111320 * Math.cos(lat * RAD))] : dest(lat, lon, az, d);
-      const h = terrain.heightAt(la, lo, bandLevel(d));
+      const h = terrain.heightAt(la, lo, bandLevel(bands, d));
       if (!Number.isNaN(h)) {
         const ang = Math.atan((h - h0 - d * d * curv) / d) * DEG;
         if (ang > best) { best = ang; bestD = d; }
