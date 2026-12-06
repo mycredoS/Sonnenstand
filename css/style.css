@@ -85,3 +85,4 @@ a { color: var(--accent); }
 .about ul { padding-left: 18px; }
 footer { margin: 24px auto 30px; font-size: .82rem; color: var(--text2); }
 body.busy #results-panel .chart { opacity: .5; }
+body.no-obst .lg-obst { display: none; }

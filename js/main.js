@@ -124,7 +124,7 @@ function seg(groupId, onChange) {
     onChange(b.dataset.v);
   }));
 }
-seg('tObst', (v) => { state.showObst = v === 'on'; renderDay(); });
+seg('tObst', (v) => { state.showObst = v === 'on'; document.body.classList.toggle('no-obst', !state.showObst); renderDay(); });
 seg('tZoom', (v) => { state.zoom = v === 'zoom'; renderDay(); });
 const activeHorizon = () => (state.showObst ? state.hz.total : state.hz.terrain);
 
