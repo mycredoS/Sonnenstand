@@ -12,11 +12,14 @@ const RAD = Math.PI / 180;
 const DEG = 180 / Math.PI;
 
 // Distanzbänder [von, bis, Kachelstufe]. Gröbere Stufen für grössere Distanzen.
+// Abgestimmt am 6.12.2026 (Engelberg, Lauterbrunnen, Bern) gegen eine feine Referenz:
+// mittlere Abweichung des Horizonts ca. 0,06–0,12°, maximal ca. 0,7°, Datenmenge 1–9 MB.
 export const BANDS = [
-  [0, 3000, 14],
-  [3000, 12000, 12],
-  [12000, 40000, 10],
-  [40000, 150000, 8],
+  [0, 2000, 14],
+  [2000, 8000, 11],
+  [8000, 25000, 10],
+  [25000, 60000, 9],
+  [60000, 150000, 8],
 ];
 
 export const AZ_STEP = 0.5; // Grad
