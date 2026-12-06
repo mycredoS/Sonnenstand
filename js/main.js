@@ -1,6 +1,6 @@
-import { computeHorizon, horizonAt } from './horizon.js?v=202612062032';
-import { dayTrack } from './sun.js?v=202612062032';
-import { drawPanorama, drawHistogram, drawYear, fmtHM } from './charts.js?v=202612062032';
+import { computeHorizon, horizonAt } from './horizon.js?v=202612062034';
+import { dayTrack } from './sun.js?v=202612062034';
+import { drawPanorama, drawHistogram, drawYear, fmtHM } from './charts.js?v=202612062034';
 
 const $ = (id) => document.getElementById(id);
 const state = { lat: null, lon: null, hz: null, date: null, year: null, yearDays: {}, showObst: true, zoom: false };
@@ -155,7 +155,7 @@ function renderDay() {
   const june = dayTrack(y, 5, 21, state.lat, state.lon, 5);
   const refs = [];
   const md = `${d.getUTCMonth()}-${d.getUTCDate()}`;
-  if (md !== '5-21') refs.push({ track: june, label: '21. Juni' });
+  if (md !== '5-21') refs.push({ track: june, label: '21. Juni', end: true });
   if (md !== '11-21') refs.push({ track: dayTrack(y, 11, 21, state.lat, state.lon, 5), label: '21. Dez.' });
   drawPanorama($('pano'), hz, track, refs, { showObst: state.showObst, zoom: state.zoom, juneTrack: june });
   drawHistogram($('hist'), c.bins, 5);

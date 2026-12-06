@@ -1,5 +1,5 @@
 // Diagramme als SVG (ohne externe Bibliothek).
-import { horizonAt } from './horizon.js?v=202612062032';
+import { horizonAt } from './horizon.js?v=202612062034';
 
 const NS = 'http://www.w3.org/2000/svg';
 function el(name, attrs = {}, parent) {
@@ -87,9 +87,11 @@ export function drawPanorama(svg, hz, track, refs = [], opts = {}) {
     const pts = [];
     for (let i = 0; i < r.track.el.length; i += 5) if (r.track.el[i] > minEl) pts.push([r.track.az[i], r.track.el[i]]);
     drawPath(g, pts, 'ref-path', x, y);
-    let si = r.track.el.findIndex((v) => v > 0);
-    if (si < 0) continue;
-    el('text', { x: x(r.track.az[si]) - 4, y: y(0) + 14, class: 'lab ref-lab halo', 'text-anchor': 'end' }, g).textContent = r.label;
+    // Juni-Kurve am Untergangspunkt (rechts), Dezember-Kurve am Aufgangspunkt (links) beschriften
+    const atEnd = r.end === true;
+    let si = atEnd ? r.track.el.length - 1 - [...r.track.el].reverse().findIndex((v) => v > 0) : r.track.el.findIndex((v) => v > 0);
+    if (si < 0 || si >= r.track.el.length) continue;
+    el('text', { x: x(r.track.az[si]) + (atEnd ? 4 : -4), y: y(0) + 14, class: 'lab ref-lab halo', 'text-anchor': atEnd ? 'start' : 'end' }, g).textContent = r.label;
   }
 
   // Sonnenbahn des Tages: sichtbar (gelb) / verdeckt (gestrichelt)
@@ -151,7 +153,7 @@ function drawPath(g, pts, cls, x, y) {
  */
 export function drawHistogram(svg, bins, binMin = 5) {
   clear(svg);
-  const W = widthOf(svg), H = W < 600 ? 190 : 220, ml = 34, mr = 6, mt = 10, mb = 26;
+  const W = widthOf(svg), H = W < 600 ? 190 : 220, ml = 40, mr = 14, mt = 10, mb = 26;
   const narrow = W < 600;
   svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
   // sichtbarer Zeitbereich: erste bis letzte Klasse mit Tageslicht, ±1 h
@@ -166,9 +168,8 @@ export function drawHistogram(svg, bins, binMin = 5) {
   const g = el('g', {}, svg);
   for (let m = 0; m <= binMin; m++) {
     el('line', { x1: ml, x2: W - mr, y1: y(m), y2: y(m), class: m === 0 ? 'axis0' : 'grid' }, g);
-    if (m % 1 === 0) el('text', { x: ml - 4, y: y(m) + 4, class: 'lab', 'text-anchor': 'end' }, g).textContent = m;
+    el('text', { x: ml - 4, y: y(m) + 4, class: 'lab', 'text-anchor': 'end' }, g).textContent = m === binMin ? `${m} min` : m;
   }
-  el('text', { x: 4, y: mt + 4, class: 'lab' }, g).textContent = 'min';
   for (let h = h0; h <= h1; h++) {
     if (narrow && h % 2) continue;
     const xx = ml + (h * perH - i0) * bw;
@@ -209,7 +210,7 @@ export function drawHistogram(svg, bins, binMin = 5) {
  */
 export function drawYear(svg, days, selIndex, onPick) {
   clear(svg);
-  const W = widthOf(svg), H = W < 600 ? 180 : 200, ml = 34, mr = 6, mt = 10, mb = 26;
+  const W = widthOf(svg), H = W < 600 ? 180 : 200, ml = 34, mr = 6, mt = 18, mb = 26;
   const narrow = W < 600;
   svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
   const maxH = Math.ceil(Math.max(...days.map((d) => d.astro)) / 60 / 2) * 2;
