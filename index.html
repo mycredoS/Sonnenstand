@@ -6,8 +6,8 @@
 <title>Sonnenstand – Sonnenverlauf für jeden Punkt der Schweiz</title>
 <meta name="description" content="Topografisch mögliche Sonnenscheindauer für jeden Punkt der Schweiz, berechnet aus swisstopo-Höhenmodellen.">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://wmts.geo.admin.ch; connect-src https://3d.geo.admin.ch https://data.geo.admin.ch https://api3.geo.admin.ch; worker-src 'self' blob:; base-uri 'none'; form-action 'none'">
-<link rel="stylesheet" href="vendor/leaflet/leaflet.css?v=202612062116">
-<link rel="stylesheet" href="css/style.css?v=202612062116">
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css?v=202612062120">
+<link rel="stylesheet" href="css/style.css?v=202612062120">
 </head>
 <body>
 <header id="top">
@@ -19,7 +19,7 @@
   <p class="sub">Wie lange kann die Sonne an einem Ort scheinen – nur aufgrund von Bergen, Bäumen und Gebäuden, ohne Wetter.</p>
   <section class="mapwrap">
     <div class="searchbox">
-      <div class="searchrow"><input id="search" type="search" placeholder="Adresse oder Ort suchen …" autocomplete="off" aria-label="Adresse suchen"><button id="locate" type="button" class="locate" title="Mein Standort" aria-label="Mein Standort">◎ <span>Mein Standort</span></button></div>
+      <div class="searchrow"><input id="search" type="search" placeholder="Adresse oder Ort suchen …" autocomplete="off" aria-label="Adresse suchen"><span id="coords" class="coordsbox" aria-label="Koordinaten des gesetzten Orts"></span><button id="locate" type="button" class="locate" title="Mein Standort" aria-label="Mein Standort">◎ <span>Mein Standort</span></button></div>
       <ul id="results" class="results"></ul>
     </div>
     <div class="mapbox"><div id="map" aria-label="Karte: Punkt anklicken"></div></div>
@@ -38,7 +38,7 @@
   </section>
 
   <section id="results-panel" hidden>
-    <p class="coords"><span id="coords"></span> <span id="status" class="status" role="status"></span></p>
+    <p id="status" class="status statusline" role="status"></p>
     <div class="kpis">
       <div class="kpi sun"><span class="k">Sonne möglich</span><span id="kSun" class="v">–</span></div>
       <div class="kpi"><span class="k">ohne Hindernisse</span><span id="kAstro" class="v">–</span></div>
@@ -80,9 +80,9 @@
   Karte: <a href="https://leafletjs.com/" target="_blank" rel="noopener">Leaflet</a> ·
   <a href="https://github.com/mycredoS/Sonnenstand" target="_blank" rel="noopener">Quellcode</a>
 </footer>
-<script src="js/header.js?v=202612062116"></script>
-<script src="vendor/leaflet/leaflet.js?v=202612062116"></script>
-<script src="vendor/geotiff/geotiff.js?v=202612062116"></script>
-<script type="module" src="js/main.js?v=202612062116"></script>
+<script src="js/header.js?v=202612062120"></script>
+<script src="vendor/leaflet/leaflet.js?v=202612062120"></script>
+<script src="vendor/geotiff/geotiff.js?v=202612062120"></script>
+<script type="module" src="js/main.js?v=202612062120"></script>
 </body>
 </html>

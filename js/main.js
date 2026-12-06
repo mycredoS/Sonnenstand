@@ -1,7 +1,8 @@
-import { computeHorizon, horizonAt } from './horizon.js?v=202612062116';
-import { dayTrack } from './sun.js?v=202612062116';
-import { mapMessage, locateButton } from './ui.js?v=202612062116';
-import { drawPanorama, drawHistogram, drawYear, fmtHM } from './charts.js?v=202612062116';
+import { computeHorizon, horizonAt } from './horizon.js?v=202612062120';
+import { dayTrack } from './sun.js?v=202612062120';
+import { mapMessage, locateButton } from './ui.js?v=202612062120';
+import { wgs84ToLv95 } from './lv95.js?v=202612062120';
+import { drawPanorama, drawHistogram, drawYear, fmtHM } from './charts.js?v=202612062120';
 
 const $ = (id) => document.getElementById(id);
 const state = { lat: null, lon: null, hz: null, date: null, year: null, yearDays: {}, showObst: true, zoom: false };
@@ -16,8 +17,8 @@ karte.addTo(map);
 L.control.layers({ 'Landeskarte': karte, 'Luftbild': luftbild }, {}, { position: 'topright' }).addTo(map);
 let marker = null;
 const mapMsg = mapMessage(document.querySelector('.mapbox'));
-locateButton($('locate'), (lat, lon) => { map.setView([lat, lon], 16); setPoint(lat, lon, true); }, (t) => { $('results-panel').hidden = false; $('status').textContent = t; });
-map.on('click', (e) => setPoint(e.latlng.lat, e.latlng.lng, true));
+locateButton($('locate'), (lat, lon) => { map.setView([lat, lon], 16); setPoint(lat, lon, true); reverseLabel(lat, lon); }, (t) => { $('results-panel').hidden = false; $('status').textContent = t; });
+map.on('click', (e) => { setPoint(e.latlng.lat, e.latlng.lng, true); reverseLabel(e.latlng.lat, e.latlng.lng); });
 
 // ---------- Adresssuche (swisstopo SearchServer) ----------
 const input = $('search');
@@ -46,6 +47,41 @@ async function search(q) {
       list.appendChild(li);
     }
   } catch (e) { console.warn(e); }
+}
+
+// ---------- Adresse zum gesetzten Punkt (swisstopo identify: GWR, sonst Gemeinde) ----------
+let revId = 0;
+async function identify(lat, lon, layer, tolPx) {
+  const dx = 0.005, dy = 0.0035;
+  const url = 'https://api3.geo.admin.ch/rest/services/api/MapServer/identify?geometryType=esriGeometryPoint&sr=4326&returnGeometry=false&lang=de' +
+    `&geometry=${lon},${lat}&layers=all:${layer}&tolerance=${tolPx}` +
+    `&mapExtent=${lon - dx},${lat - dy},${lon + dx},${lat + dy}&imageDisplay=400,400,96`;
+  const j = await (await fetch(url)).json();
+  return (j.results || []).map((r) => r.attributes || {});
+}
+async function reverseLabel(lat, lon) {
+  const my = ++revId;
+  input.value = '';
+  input.placeholder = 'Suche Adresse …';
+  let label = '';
+  try {
+    const [E, N] = wgs84ToLv95(lat, lon);
+    const adr = (await identify(lat, lon, 'ch.bfs.gebaeude_wohnungs_register', 60))
+      .filter((a) => a.strname_deinr && a.dplz4 && Number.isFinite(a.dkode))
+      .map((a) => ({ a, d: Math.hypot(a.dkode - E, a.dkodn - N) }))
+      .sort((x, y) => x.d - y.d);
+    if (adr.length && adr[0].d < 80) {
+      const a = adr[0].a;
+      label = `${adr[0].d > 25 ? 'bei ' : ''}${a.strname_deinr}, ${a.dplz4} ${a.dplzname}`;
+    } else {
+      const g = (await identify(lat, lon, 'ch.swisstopo.swissboundaries3d-gemeinde-flaeche.fill', 0))
+        .find((a) => a.is_current_jahr);
+      if (g) label = `Gemeinde ${g.gemname} (${g.kanton})`;
+    }
+  } catch (e) { console.warn(e); }
+  if (my !== revId) return;
+  input.value = label;
+  input.placeholder = 'Adresse oder Ort suchen …';
 }
 
 // ---------- Datum ----------
@@ -91,7 +127,7 @@ async function setPoint(lat, lon, fromUser) {
   if (marker) marker.setLatLng([lat, lon]); else marker = L.marker([lat, lon]).addTo(map);
   updateHash();
   $('results-panel').hidden = false;
-  $('coords').textContent = `${lat.toFixed(5)}° N, ${lon.toFixed(5)}° O`;
+  $('coords').innerHTML = `${lat.toFixed(5)}° N<br>${lon.toFixed(5)}° O`;
   const my = ++runId;
   $('status').textContent = 'Berechne …';
   document.body.classList.add('busy');
@@ -110,6 +146,7 @@ async function setPoint(lat, lon, fromUser) {
       `${inf.tiles} Geländekacheln (${(inf.bytes / 1e6).toFixed(1)} MB)` +
       (inf.dsmTiles ? ` · Oberflächenmodell ${inf.dsmTiles} km² bis ${inf.dsmRadius} m (Stand ${inf.dsmYears.join(', ')})` : ' · ohne Bäume/Gebäude') +
       ` · ${(inf.ms / 1000).toFixed(1)} s`;
+    $('status').textContent = '';
     renderDay();
     mapMsg.hide();
     // Auf dem Handy direkt zu den Ergebnissen springen
@@ -222,5 +259,5 @@ function updateHash() {
   if (m[2] && /^\d{4}-\d{2}-\d{2}$/.test(m[2])) d = new Date(m[2] + 'T00:00:00Z');
   setDate(d);
   const lat = parseFloat(m[0]), lon = parseFloat(m[1]);
-  if (Number.isFinite(lat) && Number.isFinite(lon)) { map.setView([lat, lon], 14); setPoint(lat, lon, false); }
+  if (Number.isFinite(lat) && Number.isFinite(lon)) { map.setView([lat, lon], 14); setPoint(lat, lon, false); reverseLabel(lat, lon); }
 })();

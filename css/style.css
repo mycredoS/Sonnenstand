@@ -47,7 +47,7 @@ a { color: var(--accent); }
 .small { font-size: .85rem; color: var(--text2); }
 .coords { margin: 14px 0 6px; font-size: .9rem; color: var(--text2); }
 .status { color: var(--accent); margin-left: 8px; }
-.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; }
+.kpis { margin-top: 10px; display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; }
 .kpi { border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; }
 .kpi .k { display: block; font-size: .8rem; color: var(--text2); }
 .kpi .v { font-size: 1.35rem; font-weight: 600; font-variant-numeric: tabular-nums; }
@@ -112,6 +112,10 @@ body.busy .shadow-canvas { opacity: .6; }
 /* Suche + Standort */
 .searchrow { display: flex; gap: 6px; }
 .searchrow #search { flex: 1; min-width: 0; }
+.coordsbox { flex: none; display: flex; flex-direction: column; justify-content: center; font-size: .8rem; line-height: 1.25; color: var(--text2); font-variant-numeric: tabular-nums; white-space: nowrap; text-align: right; padding: 0 2px; }
+.coordsbox:empty { display: none; }
+.statusline { margin: 8px 0 0; font-size: .9rem; }
+.statusline:empty { display: none; }
 .locate { font: inherit; font-size: .9rem; white-space: nowrap; padding: 0 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--text); cursor: pointer; }
 @media (max-width: 480px) { .locate span { display: none; } .locate { font-size: 1.2rem; padding: 0 12px; } }
 /* Karte mit Überlagerungen */
