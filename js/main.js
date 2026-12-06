@@ -1,7 +1,7 @@
-import { computeHorizon, horizonAt } from './horizon.js?v=202612062111';
-import { dayTrack } from './sun.js?v=202612062111';
-import { mapMessage, locateButton } from './ui.js?v=202612062111';
-import { drawPanorama, drawHistogram, drawYear, fmtHM } from './charts.js?v=202612062111';
+import { computeHorizon, horizonAt } from './horizon.js?v=202612062113';
+import { dayTrack } from './sun.js?v=202612062113';
+import { mapMessage, locateButton } from './ui.js?v=202612062113';
+import { drawPanorama, drawHistogram, drawYear, fmtHM } from './charts.js?v=202612062113';
 
 const $ = (id) => document.getElementById(id);
 const state = { lat: null, lon: null, hz: null, date: null, year: null, yearDays: {}, showObst: true, zoom: false };

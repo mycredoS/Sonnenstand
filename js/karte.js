@@ -1,11 +1,11 @@
 // Funktion 2: Sonne/Schatten auf der Karte für einen Tag, mit Zeitregler und Tagesablauf.
-import * as terrain from './terrain.js?v=202612062111';
-import { Dsm } from './dsm.js?v=202612062111';
-import { wgs84ToLv95, lv95ToWgs84 } from './lv95.js?v=202612062111';
-import { sunPosition, refraction, zurichOffsetMinutes, dayTrack } from './sun.js?v=202612062111';
-import { computeHorizon, horizonAt, BANDS } from './horizon.js?v=202612062111';
-import { mapMessage, mapHint, locateButton } from './ui.js?v=202612062111';
-import { ShadowRenderer } from './shadowgl.js?v=202612062111';
+import * as terrain from './terrain.js?v=202612062113';
+import { Dsm } from './dsm.js?v=202612062113';
+import { wgs84ToLv95, lv95ToWgs84 } from './lv95.js?v=202612062113';
+import { sunPosition, refraction, zurichOffsetMinutes, dayTrack } from './sun.js?v=202612062113';
+import { computeHorizon, horizonAt, BANDS } from './horizon.js?v=202612062113';
+import { mapMessage, mapHint, locateButton } from './ui.js?v=202612062113';
+import { ShadowRenderer } from './shadowgl.js?v=202612062113';
 
 const $ = (id) => document.getElementById(id);
 const RAD = Math.PI / 180;
@@ -466,7 +466,7 @@ input.addEventListener('input', () => {
         tmp.innerHTML = r.attrs.label;
         li.textContent = tmp.textContent;
         li.tabIndex = 0;
-        const pick = () => { list.innerHTML = ''; input.value = li.textContent; map.setView([r.attrs.lat, r.attrs.lon], 15); };
+        const pick = () => { list.innerHTML = ''; input.value = li.textContent; map.setView([r.attrs.lat, r.attrs.lon], 16); setMarker(r.attrs.lat, r.attrs.lon, false); };
         li.addEventListener('click', pick);
         li.addEventListener('keydown', (e) => { if (e.key === 'Enter') pick(); });
         list.appendChild(li);
@@ -487,7 +487,7 @@ function updateHash() {
     nav.href = `index.html#${m.lat.toFixed(5)},${m.lng.toFixed(5)},${dateInput.value}`;
     const a = state.marker.getPopup() && state.marker.getPopup().getContent().querySelector('a');
     if (a) a.href = nav.href;
-  } else nav.href = `index.html#,,${dateInput.value}`;
+  } else nav.href = `index.html#${c.lat.toFixed(5)},${c.lng.toFixed(5)},${dateInput.value}`;
   history.replaceState(null, '', '#' + q.toString());
 }
 
