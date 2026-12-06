@@ -135,7 +135,7 @@ export class ShadowRenderer {
     if (!this.data || !this.nIdx) return;
     const { fine, coarse, hMax } = this.data;
     gl.useProgram(this.prog);
-    gl.uniform2f(this.u.uSize, this.canvas.width, this.canvas.height);
+    gl.uniform2f(this.u.uSize, s.cssW || this.canvas.width, s.cssH || this.canvas.height);
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.texF); gl.uniform1i(this.u.uF, 0);
     gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, this.texC); gl.uniform1i(this.u.uC, 1);
     gl.uniform4f(this.u.uFBox, ...fine.box);

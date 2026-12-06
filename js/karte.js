@@ -1,10 +1,10 @@
 // Funktion 2: Sonne/Schatten auf der Karte für einen Tag, mit Zeitregler und Tagesablauf.
-import * as terrain from './terrain.js?v=202612062037';
-import { Dsm } from './dsm.js?v=202612062037';
-import { wgs84ToLv95, lv95ToWgs84 } from './lv95.js?v=202612062037';
-import { sunPosition, refraction, zurichOffsetMinutes, dayTrack } from './sun.js?v=202612062037';
-import { computeHorizon, horizonAt, BANDS } from './horizon.js?v=202612062037';
-import { ShadowRenderer } from './shadowgl.js?v=202612062037';
+import * as terrain from './terrain.js?v=202612062054';
+import { Dsm } from './dsm.js?v=202612062054';
+import { wgs84ToLv95, lv95ToWgs84 } from './lv95.js?v=202612062054';
+import { sunPosition, refraction, zurichOffsetMinutes, dayTrack } from './sun.js?v=202612062054';
+import { computeHorizon, horizonAt, BANDS } from './horizon.js?v=202612062054';
+import { ShadowRenderer } from './shadowgl.js?v=202612062054';
 
 const $ = (id) => document.getElementById(id);
 const RAD = Math.PI / 180;
@@ -32,10 +32,32 @@ map.getContainer().appendChild(canvas);
 let renderer = null;
 try { renderer = new ShadowRenderer(canvas); } catch (e) { $('status').textContent = 'Fehler: ' + e.message; }
 
-function resizeCanvas() {
+// Auf Handys (grobe Zeiger) kleinere Auflösung beim Abspielen/Verschieben, danach scharf nachzeichnen.
+const MOBILE = window.matchMedia('(pointer: coarse)').matches || Math.min(window.innerWidth, window.innerHeight) < 600;
+let fastScale = MOBILE ? 0.4 : 0.6;
+let curScale = 1;
+function resizeCanvas(scale = curScale) {
   const s = map.getSize();
-  canvas.width = s.x; canvas.height = s.y;
+  curScale = scale;
+  const w = Math.max(1, Math.round(s.x * scale)), h = Math.max(1, Math.round(s.y * scale));
+  if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
   canvas.style.width = s.x + 'px'; canvas.style.height = s.y + 'px';
+}
+// fast = true: schnelle, gröbere Darstellung; nach kurzer Ruhe scharf nachzeichnen
+let sharpT = null;
+let lastFast = 0, fastDt = 0;
+function drawFast() {
+  const now = performance.now();
+  if (lastFast && now - lastFast < 200) {
+    fastDt = fastDt ? fastDt * 0.8 + (now - lastFast) * 0.2 : now - lastFast;
+    // Adaptive Qualität: bei unter ~30 Bildern/s gröber rechnen
+    if (fastDt > 34 && fastScale > 0.25) fastScale = Math.max(0.25, fastScale * 0.85);
+  }
+  lastFast = now;
+  resizeCanvas(fastScale);
+  draw(true);
+  clearTimeout(sharpT);
+  sharpT = setTimeout(() => { if (!state.playing) { resizeCanvas(1); draw(false); } }, 250);
 }
 resizeCanvas();
 
@@ -74,7 +96,7 @@ function currentDate() {
   return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), 0, 0) + (state.minute - off) * 60000);
 }
 
-function draw() {
+function draw(fast = false) {
   if (!renderer) return;
   const R = state.region;
   const h = Math.floor(state.minute / 60), m = Math.floor(state.minute % 60);
@@ -97,10 +119,10 @@ function draw() {
     farD = R.far.terrainDist[i];
     if (farD > 0) farH = R.far.h0 + Math.tan(ang * RAD) * farD;
   }
-  const mobile = Math.min(window.innerWidth, window.innerHeight) < 600;
+  const sz = map.getSize();
   renderer.render({
     sunDir: [dE / len, dN / len], tanSun: Math.tan(Math.max(el, 0.01) * RAD), day: el > 0,
-    farH, farD, k: mobile ? 0.035 : 0.02,
+    farH, farD, k: fast ? (MOBILE ? 0.06 : 0.04) : (MOBILE ? 0.03 : 0.02), cssW: sz.x, cssH: sz.y,
   });
 }
 
@@ -217,11 +239,15 @@ async function loadRegion() {
 }
 
 let moveT = null;
-map.on('move', () => { if (state.region) { updateMesh(); draw(); } });
+let moveRaf = null;
+map.on('move', () => {
+  if (!state.region || moveRaf) return;
+  moveRaf = requestAnimationFrame(() => { moveRaf = null; updateMesh(); drawFast(); });
+});
 map.on('zoomstart', () => { canvas.style.visibility = 'hidden'; });
 map.on('zoomend', () => { canvas.style.visibility = 'visible'; });
 map.on('moveend', () => { updateHash(); clearTimeout(moveT); moveT = setTimeout(loadRegion, 500); });
-map.on('resize', () => { resizeCanvas(); updateMesh(); draw(); });
+map.on('resize', () => { resizeCanvas(1); updateMesh(); draw(); });
 
 // ---------- Datum ----------
 const dateInput = $('date');
@@ -240,23 +266,29 @@ function drawMonthTicks() {
     box.appendChild(s);
   });
 }
-function setDate(d, fromSlider = false) {
+function setDate(d, fromSlider = false, fast = false) {
   state.date = d;
   dateInput.value = d.toISOString().slice(0, 10);
   if (state.year !== d.getUTCFullYear()) { state.year = d.getUTCFullYear(); slider.max = dayOfYear(new Date(Date.UTC(state.year, 11, 31))); drawMonthTicks(); }
   if (!fromSlider) slider.value = dayOfYear(d);
   $('dateLabel').textContent = d.toLocaleDateString('de-CH', { timeZone: 'UTC', weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' });
   updateHash();
-  draw();
+  if (fast) drawFast(); else draw();
 }
 dateInput.addEventListener('change', () => { if (dateInput.value) setDate(new Date(dateInput.value + 'T00:00:00Z')); });
-slider.addEventListener('input', () => setDate(new Date(Date.UTC(state.year, 0, 1) + slider.value * 86400000), true));
+slider.addEventListener('input', () => setDate(new Date(Date.UTC(state.year, 0, 1) + slider.value * 86400000), true, true));
 $('prevDay').addEventListener('click', () => setDate(new Date(state.date.getTime() - 86400000)));
 $('nextDay').addEventListener('click', () => setDate(new Date(state.date.getTime() + 86400000)));
 
 // ---------- Uhrzeit & Abspielen ----------
 const timeSlider = $('time');
-timeSlider.addEventListener('input', () => { stop(); state.minute = +timeSlider.value; updateHash(); draw(); });
+let sliderRaf = null;
+timeSlider.addEventListener('input', () => {
+  stop();
+  state.minute = +timeSlider.value;
+  if (!sliderRaf) sliderRaf = requestAnimationFrame(() => { sliderRaf = null; drawFast(); });
+});
+timeSlider.addEventListener('change', updateHash);
 
 function daylightSpan() {
   const [lat, lon] = state.region ? state.region.center : [map.getCenter().lat, map.getCenter().lng];
@@ -267,7 +299,12 @@ function daylightSpan() {
   return a < 0 ? [0, 1439] : [Math.max(0, a - 20), Math.min(1439, b + 20)];
 }
 let raf = null;
-function stop() { state.playing = false; if (raf) cancelAnimationFrame(raf); raf = null; $('play').textContent = '▶ Tag abspielen (12 s)'; }
+function stop() {
+  const was = state.playing;
+  state.playing = false; if (raf) cancelAnimationFrame(raf); raf = null;
+  $('play').textContent = '▶ Tag abspielen (12 s)';
+  if (was) { resizeCanvas(1); draw(false); }
+}
 $('play').addEventListener('click', () => {
   if (state.playing) { stop(); return; }
   const [a, b] = daylightSpan();
@@ -283,7 +320,7 @@ $('play').addEventListener('click', () => {
     const f = (ts - start) / dur;
     state.minute = Math.min(b, startMin + f * (b - a));
     timeSlider.value = Math.round(state.minute);
-    draw();
+    drawFast();
     if (state.minute >= b) { stop(); updateHash(); return; }
     raf = requestAnimationFrame(step);
   };
