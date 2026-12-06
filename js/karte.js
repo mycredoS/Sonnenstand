@@ -1,10 +1,10 @@
 // Funktion 2: Sonne/Schatten auf der Karte für einen Tag, mit Zeitregler und Tagesablauf.
-import * as terrain from './terrain.js?v=202612062054';
-import { Dsm } from './dsm.js?v=202612062054';
-import { wgs84ToLv95, lv95ToWgs84 } from './lv95.js?v=202612062054';
-import { sunPosition, refraction, zurichOffsetMinutes, dayTrack } from './sun.js?v=202612062054';
-import { computeHorizon, horizonAt, BANDS } from './horizon.js?v=202612062054';
-import { ShadowRenderer } from './shadowgl.js?v=202612062054';
+import * as terrain from './terrain.js?v=202612062056';
+import { Dsm } from './dsm.js?v=202612062056';
+import { wgs84ToLv95, lv95ToWgs84 } from './lv95.js?v=202612062056';
+import { sunPosition, refraction, zurichOffsetMinutes, dayTrack } from './sun.js?v=202612062056';
+import { computeHorizon, horizonAt, BANDS } from './horizon.js?v=202612062056';
+import { ShadowRenderer } from './shadowgl.js?v=202612062056';
 
 const $ = (id) => document.getElementById(id);
 const RAD = Math.PI / 180;
@@ -302,23 +302,23 @@ let raf = null;
 function stop() {
   const was = state.playing;
   state.playing = false; if (raf) cancelAnimationFrame(raf); raf = null;
-  $('play').textContent = '▶ Tag abspielen (12 s)';
+  $('play').textContent = '▶ Tag abspielen';
   if (was) { resizeCanvas(1); draw(false); }
 }
 $('play').addEventListener('click', () => {
   if (state.playing) { stop(); return; }
-  const [a, b] = daylightSpan();
+  // immer von 3:00 bis Mitternacht
+  const a = 180, b = 1439;
   const dur = 12000;
   let start = null;
-  if (state.minute < a || state.minute >= b - 1) state.minute = a;
-  const startMin = state.minute;
+  state.minute = a;
   state.playing = true;
   $('play').textContent = '❚❚ Pause';
   const step = (ts) => {
     if (!state.playing) return;
     if (start === null) start = ts;
     const f = (ts - start) / dur;
-    state.minute = Math.min(b, startMin + f * (b - a));
+    state.minute = Math.min(b, a + f * (b - a));
     timeSlider.value = Math.round(state.minute);
     drawFast();
     if (state.minute >= b) { stop(); updateHash(); return; }

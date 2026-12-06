@@ -1,5 +1,5 @@
 // Diagramme als SVG (ohne externe Bibliothek).
-import { horizonAt } from './horizon.js?v=202612062054';
+import { horizonAt } from './horizon.js?v=202612062056';
 
 const NS = 'http://www.w3.org/2000/svg';
 function el(name, attrs = {}, parent) {

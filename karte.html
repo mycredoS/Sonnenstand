@@ -6,8 +6,8 @@
 <title>Sonnenstand – Schattenkarte</title>
 <meta name="description" content="Sonne und Schatten auf der Landeskarte für jeden Tag und jede Uhrzeit, berechnet aus swisstopo-Höhenmodellen.">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://wmts.geo.admin.ch; connect-src https://3d.geo.admin.ch https://data.geo.admin.ch https://api3.geo.admin.ch; worker-src 'self' blob:; base-uri 'none'; form-action 'none'">
-<link rel="stylesheet" href="vendor/leaflet/leaflet.css?v=202612062054">
-<link rel="stylesheet" href="css/style.css?v=202612062054">
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css?v=202612062056">
+<link rel="stylesheet" href="css/style.css?v=202612062056">
 </head>
 <body class="page-karte">
 <header>
@@ -27,7 +27,7 @@
   <section class="controls">
     <div class="timerow">
       <span id="clock" class="clock">12:00</span>
-      <button id="play" type="button" class="play">▶ Tag abspielen (12 s)</button>
+      <button id="play" type="button" class="play">▶ Tag abspielen</button>
       <span id="sunInfo" class="small"></span>
     </div>
     <input id="time" type="range" min="0" max="1439" step="1" value="720" aria-label="Uhrzeit">
@@ -56,6 +56,7 @@
       <li>Für jedes Bildpixel verfolgt die Grafikkarte einen Strahl Richtung Sonne und prüft, ob Gelände, Bäume oder Gebäude im Weg sind.</li>
       <li>Bäume/Gebäude: <a href="https://www.swisstopo.admin.ch/en/height-model-swisssurface3d-raster" target="_blank" rel="noopener">swissSURFACE3D Raster</a> (1–2 m), nur bei Ausschnitten bis ca. 3 km. Sonst Gelände aus dem <a href="https://docs.geo.admin.ch/visualize-data/terrain-service.html" target="_blank" rel="noopener">swisstopo Terrain-Dienst</a>.</li>
       <li>Umgebung: Gelände bis 20 km um den Ausschnitt; noch fernere Berge (bis 150 km) werden vereinfacht vom Kartenmittelpunkt aus berücksichtigt.</li>
+      <li>«Tag abspielen» zeigt 3:00 bis 24:00 in 12 Sekunden.</li>
       <li>Sonnenstand am Kartenmittelpunkt, scheinbare Höhe inkl. Refraktion, Zeiten in Schweizer Ortszeit. Kein Wetter. Prototyp: Werte sind Näherungen.</li>
     </ul>
   </section>
@@ -65,8 +66,8 @@
   Karte: <a href="https://leafletjs.com/" target="_blank" rel="noopener">Leaflet</a> ·
   <a href="https://github.com/mycredoS/Sonnenstand" target="_blank" rel="noopener">Quellcode</a>
 </footer>
-<script src="vendor/leaflet/leaflet.js?v=202612062054"></script>
-<script src="vendor/geotiff/geotiff.js?v=202612062054"></script>
-<script type="module" src="js/karte.js?v=202612062054"></script>
+<script src="vendor/leaflet/leaflet.js?v=202612062056"></script>
+<script src="vendor/geotiff/geotiff.js?v=202612062056"></script>
+<script type="module" src="js/karte.js?v=202612062056"></script>
 </body>
 </html>
