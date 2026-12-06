@@ -41,7 +41,7 @@ a { color: var(--accent); }
 .seg button { font: inherit; font-size: .88rem; padding: 6px 12px; min-height: 36px; border: 0; background: var(--surface); color: var(--text); cursor: pointer; }
 .seg button + button { border-left: 1px solid var(--line); }
 .seg button[aria-pressed="true"] { background: var(--text); color: var(--bg); }
-.settings { margin-top: 6px; font-size: .92rem; }
+.settings { margin-top: 18px; font-size: .92rem; }
 .settings label { display: block; margin: 8px 0; }
 .settings input[type=number] { width: 80px; font-size: 16px; margin-left: 6px; }
 .small { font-size: .85rem; color: var(--text2); }
