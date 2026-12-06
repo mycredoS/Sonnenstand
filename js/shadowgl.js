@@ -150,9 +150,9 @@ export class ShadowRenderer {
     gl.uniform1i(this.u.uMode, s.day ? 1 : 0);
     gl.uniform1f(this.u.uFarH, s.farH ?? 0);
     gl.uniform1f(this.u.uFarD, s.farD ?? 0);
-    gl.uniform4f(this.u.uColSun, 1.0, 0.78, 0.0, 0.22);
-    gl.uniform4f(this.u.uColShadow, 0.07, 0.12, 0.42, 0.55);
-    gl.uniform4f(this.u.uColNight, 0.04, 0.06, 0.2, 0.62);
+    gl.uniform4f(this.u.uColSun, 1.0, 0.86, 0.35, 0.55);
+    gl.uniform4f(this.u.uColShadow, 0.30, 0.38, 0.78, 0.8);
+    gl.uniform4f(this.u.uColNight, 0.22, 0.26, 0.5, 0.85);
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ZERO);
     gl.bindVertexArray(this.vao);

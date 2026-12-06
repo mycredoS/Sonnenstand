@@ -1,6 +1,6 @@
-import { computeHorizon, horizonAt } from './horizon.js?v=202612062056';
-import { dayTrack } from './sun.js?v=202612062056';
-import { drawPanorama, drawHistogram, drawYear, fmtHM } from './charts.js?v=202612062056';
+import { computeHorizon, horizonAt } from './horizon.js?v=202612062104';
+import { dayTrack } from './sun.js?v=202612062104';
+import { drawPanorama, drawHistogram, drawYear, fmtHM } from './charts.js?v=202612062104';
 
 const $ = (id) => document.getElementById(id);
 const state = { lat: null, lon: null, hz: null, date: null, year: null, yearDays: {}, showObst: true, zoom: false };
