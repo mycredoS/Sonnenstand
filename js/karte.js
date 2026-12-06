@@ -1,10 +1,10 @@
 // Funktion 2: Sonne/Schatten auf der Karte für einen Tag, mit Zeitregler und Tagesablauf.
-import * as terrain from './terrain.js?v=202612062104';
-import { Dsm } from './dsm.js?v=202612062104';
-import { wgs84ToLv95, lv95ToWgs84 } from './lv95.js?v=202612062104';
-import { sunPosition, refraction, zurichOffsetMinutes, dayTrack } from './sun.js?v=202612062104';
-import { computeHorizon, horizonAt, BANDS } from './horizon.js?v=202612062104';
-import { ShadowRenderer } from './shadowgl.js?v=202612062104';
+import * as terrain from './terrain.js?v=202612062107';
+import { Dsm } from './dsm.js?v=202612062107';
+import { wgs84ToLv95, lv95ToWgs84 } from './lv95.js?v=202612062107';
+import { sunPosition, refraction, zurichOffsetMinutes, dayTrack } from './sun.js?v=202612062107';
+import { computeHorizon, horizonAt, BANDS } from './horizon.js?v=202612062107';
+import { ShadowRenderer } from './shadowgl.js?v=202612062107';
 
 const $ = (id) => document.getElementById(id);
 const RAD = Math.PI / 180;

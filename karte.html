@@ -6,13 +6,13 @@
 <title>Sonnenstand – Schattenkarte</title>
 <meta name="description" content="Sonne und Schatten auf der Landeskarte für jeden Tag und jede Uhrzeit, berechnet aus swisstopo-Höhenmodellen.">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://wmts.geo.admin.ch; connect-src https://3d.geo.admin.ch https://data.geo.admin.ch https://api3.geo.admin.ch; worker-src 'self' blob:; base-uri 'none'; form-action 'none'">
-<link rel="stylesheet" href="vendor/leaflet/leaflet.css?v=202612062104">
-<link rel="stylesheet" href="css/style.css?v=202612062104">
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css?v=202612062107">
+<link rel="stylesheet" href="css/style.css?v=202612062107">
 </head>
 <body class="page-karte">
-<header>
+<header id="top">
   <h1>Sonnenstand</h1>
-  <nav class="tabs"><a href="index.html">Sonne an einem Punkt</a><a href="karte.html" aria-current="page">Schattenkarte</a></nav>
+  <nav class="tabs"><a href="index.html">Sonne an einem Punkt</a><a href="karte.html" aria-current="page">Schattenkarte</a><a href="info.html" class="tab-info">Info</a></nav>
 </header>
 <main>
   <section class="mapwrap">
@@ -28,7 +28,6 @@
     <div class="timerow">
       <span id="clock" class="clock">12:00</span>
       <button id="play" type="button" class="play">▶ Tag abspielen</button>
-      <span id="sunInfo" class="small"></span>
     </div>
     <input id="time" type="range" min="0" max="1439" step="1" value="720" aria-label="Uhrzeit">
     <div class="hours" aria-hidden="true"><span style="left:0%">0h</span><span style="left:25%">6h</span><span style="left:50%">12h</span><span style="left:75%">18h</span><span style="left:100%">24h</span></div>
@@ -47,27 +46,18 @@
         <div id="tObst" class="seg" role="group" aria-label="Bäume und Gebäude"><button type="button" data-v="on" aria-pressed="true">Ein</button><button type="button" data-v="off" aria-pressed="false">Aus</button></div></div>
     </div>
     <div class="legend"><span class="sw sw-sunmap"></span>Sonne <span class="sw sw-shadow"></span>Schatten <span class="sw sw-night"></span>Nacht</div>
-    <p id="meta" class="small meta"></p>
+    <p class="small meta"><span id="sunInfo"></span> · <span id="meta"></span></p>
   </section>
 
-  <section class="about">
-    <h2>So wird gerechnet</h2>
-    <ul class="small">
-      <li>Für jedes Bildpixel verfolgt die Grafikkarte einen Strahl Richtung Sonne und prüft, ob Gelände, Bäume oder Gebäude im Weg sind.</li>
-      <li>Bäume/Gebäude: <a href="https://www.swisstopo.admin.ch/en/height-model-swisssurface3d-raster" target="_blank" rel="noopener">swissSURFACE3D Raster</a> (1–2 m), nur bei Ausschnitten bis ca. 3 km. Sonst Gelände aus dem <a href="https://docs.geo.admin.ch/visualize-data/terrain-service.html" target="_blank" rel="noopener">swisstopo Terrain-Dienst</a>.</li>
-      <li>Umgebung: Gelände bis 20 km um den Ausschnitt; noch fernere Berge (bis 150 km) werden vereinfacht vom Kartenmittelpunkt aus berücksichtigt.</li>
-      <li>«Tag abspielen» zeigt 3:00 bis 24:00 in 12 Sekunden.</li>
-      <li>Sonnenstand am Kartenmittelpunkt, scheinbare Höhe inkl. Refraktion, Zeiten in Schweizer Ortszeit. Kein Wetter. Prototyp: Werte sind Näherungen.</li>
-    </ul>
-  </section>
-</main>
+  </main>
 <footer>
   Daten © <a href="https://www.swisstopo.admin.ch/" target="_blank" rel="noopener">swisstopo</a> ·
   Karte: <a href="https://leafletjs.com/" target="_blank" rel="noopener">Leaflet</a> ·
   <a href="https://github.com/mycredoS/Sonnenstand" target="_blank" rel="noopener">Quellcode</a>
 </footer>
-<script src="vendor/leaflet/leaflet.js?v=202612062104"></script>
-<script src="vendor/geotiff/geotiff.js?v=202612062104"></script>
-<script type="module" src="js/karte.js?v=202612062104"></script>
+<script src="js/header.js?v=202612062107"></script>
+<script src="vendor/leaflet/leaflet.js?v=202612062107"></script>
+<script src="vendor/geotiff/geotiff.js?v=202612062107"></script>
+<script type="module" src="js/karte.js?v=202612062107"></script>
 </body>
 </html>

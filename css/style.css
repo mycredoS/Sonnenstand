@@ -102,3 +102,10 @@ body.no-obst .lg-obst { display: none; }
 .sw-shadow { background: #7a86c8; }
 .sw-night { background: #4a5088; }
 body.busy .shadow-canvas { opacity: .6; }
+#top { position: sticky; top: 0; z-index: 1100; background: var(--bg); transition: transform .25s ease; max-width: none; padding: 0 max(14px, calc((100vw - 960px) / 2 + 14px)); }
+#top.hidden { transform: translateY(-100%); }
+#top h1 { margin-top: 8px; }
+.tabs .tab-info { margin-left: auto; }
+.info { max-width: 760px; }
+.info ul { padding-left: 18px; }
+.info li { margin: 6px 0; }

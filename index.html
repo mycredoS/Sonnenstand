@@ -6,17 +6,17 @@
 <title>Sonnenstand – Sonnenverlauf für jeden Punkt der Schweiz</title>
 <meta name="description" content="Topografisch mögliche Sonnenscheindauer für jeden Punkt der Schweiz, berechnet aus swisstopo-Höhenmodellen.">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://wmts.geo.admin.ch; connect-src https://3d.geo.admin.ch https://data.geo.admin.ch https://api3.geo.admin.ch; worker-src 'self' blob:; base-uri 'none'; form-action 'none'">
-<link rel="stylesheet" href="vendor/leaflet/leaflet.css?v=202612062104">
-<link rel="stylesheet" href="css/style.css?v=202612062104">
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css?v=202612062107">
+<link rel="stylesheet" href="css/style.css?v=202612062107">
 </head>
 <body>
-<header>
+<header id="top">
   <h1>Sonnenstand</h1>
-  <nav class="tabs"><a href="index.html" aria-current="page">Sonne an einem Punkt</a><a href="karte.html">Schattenkarte</a></nav>
-  <p class="sub">Wie lange kann die Sonne an einem Ort scheinen – nur aufgrund von Bergen, Bäumen und Gebäuden, ohne Wetter.</p>
+  <nav class="tabs"><a href="index.html" aria-current="page">Sonne an einem Punkt</a><a href="karte.html">Schattenkarte</a><a href="info.html" class="tab-info">Info</a></nav>
 </header>
 
 <main>
+  <p class="sub">Wie lange kann die Sonne an einem Ort scheinen – nur aufgrund von Bergen, Bäumen und Gebäuden, ohne Wetter.</p>
   <section class="mapwrap">
     <div class="searchbox">
       <input id="search" type="search" placeholder="Adresse oder Ort suchen …" autocomplete="off" aria-label="Adresse suchen">
@@ -74,24 +74,15 @@
     <p id="meta" class="small meta"></p>
   </section>
 
-  <section class="about">
-    <h2>So wird gerechnet</h2>
-    <ul class="small">
-      <li>Gelände: <a href="https://docs.geo.admin.ch/visualize-data/terrain-service.html" target="_blank" rel="noopener">swisstopo Terrain-Dienst</a> (swissALTI3D, swissALTIRegio; inkl. Grenzgebiete) bis 150 km, mit Erdkrümmung und Lichtbrechung (k = 0,13).</li>
-      <li>Bäume und Gebäude (ein-/ausschaltbar): <a href="https://www.swisstopo.admin.ch/en/height-model-swisssurface3d-raster" target="_blank" rel="noopener">swissSURFACE3D Raster</a> im Umkreis von 1 km (1–2 m Auflösung). Wald gilt ganzjährig als undurchsichtig, auch Laubwald im Winter.</li>
-      <li>Bodenhöhe: <a href="https://www.swisstopo.admin.ch/en/height-model-swissalti3d" target="_blank" rel="noopener">swissALTI3D</a>.</li>
-      <li>Sonnenstand: NOAA-Formeln, scheinbare Höhe inkl. Refraktion. «Sonne» heisst: Sonnenmittelpunkt über dem Horizont. Zeiten in Schweizer Ortszeit (MEZ/MESZ).</li>
-      <li>Kein Wetter, keine Bewölkung. Prototyp: Werte sind Näherungen.</li>
-    </ul>
-  </section>
-</main>
+  </main>
 <footer>
   Daten © <a href="https://www.swisstopo.admin.ch/" target="_blank" rel="noopener">swisstopo</a> ·
   Karte: <a href="https://leafletjs.com/" target="_blank" rel="noopener">Leaflet</a> ·
   <a href="https://github.com/mycredoS/Sonnenstand" target="_blank" rel="noopener">Quellcode</a>
 </footer>
-<script src="vendor/leaflet/leaflet.js?v=202612062104"></script>
-<script src="vendor/geotiff/geotiff.js?v=202612062104"></script>
-<script type="module" src="js/main.js?v=202612062104"></script>
+<script src="js/header.js?v=202612062107"></script>
+<script src="vendor/leaflet/leaflet.js?v=202612062107"></script>
+<script src="vendor/geotiff/geotiff.js?v=202612062107"></script>
+<script type="module" src="js/main.js?v=202612062107"></script>
 </body>
 </html>
