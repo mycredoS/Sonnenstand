@@ -1,0 +1,179 @@
+import { computeHorizon, horizonAt } from './horizon.js';
+import { dayTrack } from './sun.js';
+import { drawPanorama, drawHistogram, drawYear, fmtHM } from './charts.js';
+
+const $ = (id) => document.getElementById(id);
+const state = { lat: null, lon: null, hz: null, date: null, year: null, yearDays: null };
+
+// ---------- Karte (Leaflet + swisstopo WMTS, EPSG:3857) ----------
+const map = L.map('map', { zoomControl: true }).setView([46.8, 8.23], 8);
+const wmts = (layer, ext) => `https://wmts.geo.admin.ch/1.0.0/${layer}/default/current/3857/{z}/{x}/{y}.${ext}`;
+const attr = '© <a href="https://www.swisstopo.admin.ch/" target="_blank" rel="noopener">swisstopo</a>';
+const karte = L.tileLayer(wmts('ch.swisstopo.pixelkarte-farbe', 'jpeg'), { maxNativeZoom: 18, maxZoom: 19, minZoom: 7, attribution: attr });
+const luftbild = L.tileLayer(wmts('ch.swisstopo.swissimage', 'jpeg'), { maxNativeZoom: 19, maxZoom: 20, minZoom: 7, attribution: attr });
+karte.addTo(map);
+L.control.layers({ 'Landeskarte': karte, 'Luftbild': luftbild }, {}, { position: 'topright' }).addTo(map);
+let marker = null;
+map.on('click', (e) => setPoint(e.latlng.lat, e.latlng.lng, true));
+
+// ---------- Adresssuche (swisstopo SearchServer) ----------
+const input = $('search');
+const list = $('results');
+let searchTimer = null;
+input.addEventListener('input', () => {
+  clearTimeout(searchTimer);
+  const q = input.value.trim();
+  if (q.length < 3) { list.innerHTML = ''; return; }
+  searchTimer = setTimeout(() => search(q), 300);
+});
+async function search(q) {
+  const url = `https://api3.geo.admin.ch/rest/services/ech/SearchServer?type=locations&sr=4326&limit=8&searchText=${encodeURIComponent(q)}`;
+  try {
+    const j = await (await fetch(url)).json();
+    list.innerHTML = '';
+    for (const r of j.results || []) {
+      const li = document.createElement('li');
+      const tmp = document.createElement('div');
+      tmp.innerHTML = r.attrs.label; // Label enthält <b>-Tags
+      li.textContent = tmp.textContent;
+      li.tabIndex = 0;
+      const pick = () => { list.innerHTML = ''; input.value = li.textContent; setPoint(r.attrs.lat, r.attrs.lon, true); map.setView([r.attrs.lat, r.attrs.lon], 15); };
+      li.addEventListener('click', pick);
+      li.addEventListener('keydown', (e) => { if (e.key === 'Enter') pick(); });
+      list.appendChild(li);
+    }
+  } catch (e) { console.warn(e); }
+}
+
+// ---------- Datum ----------
+const dateInput = $('date');
+const slider = $('day');
+function dayOfYear(d) { return Math.round((d - Date.UTC(d.getUTCFullYear(), 0, 1)) / 86400000); }
+function setDate(d, fromSlider = false) {
+  state.date = d;
+  dateInput.value = d.toISOString().slice(0, 10);
+  if (!fromSlider) slider.value = dayOfYear(d);
+  $('dateLabel').textContent = d.toLocaleDateString('de-CH', { timeZone: 'UTC', weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' });
+  if (state.year !== d.getUTCFullYear()) { state.year = d.getUTCFullYear(); slider.max = dayOfYear(new Date(Date.UTC(state.year, 11, 31))); state.yearDays = null; }
+  updateHash();
+  renderDay();
+}
+dateInput.addEventListener('change', () => { if (dateInput.value) setDate(new Date(dateInput.value + 'T00:00:00Z')); });
+slider.addEventListener('input', () => setDate(new Date(Date.UTC(state.year, 0, 1) + slider.value * 86400000), true));
+$('prevDay').addEventListener('click', () => setDate(new Date(state.date.getTime() - 86400000)));
+$('nextDay').addEventListener('click', () => setDate(new Date(state.date.getTime() + 86400000)));
+
+// ---------- Einstellungen ----------
+for (const id of ['eye', 'obst', 'ignore']) $(id).addEventListener('change', () => { if (state.lat != null) setPoint(state.lat, state.lon, false); });
+
+// ---------- Punkt setzen & rechnen ----------
+let runId = 0;
+async function setPoint(lat, lon, fromUser) {
+  state.lat = lat; state.lon = lon;
+  if (marker) marker.setLatLng([lat, lon]); else marker = L.marker([lat, lon]).addTo(map);
+  updateHash();
+  $('results-panel').hidden = false;
+  $('coords').textContent = `${lat.toFixed(5)}° N, ${lon.toFixed(5)}° O`;
+  const my = ++runId;
+  $('status').textContent = 'Berechne …';
+  document.body.classList.add('busy');
+  try {
+    const hz = await computeHorizon(lat, lon, {
+      eyeHeight: parseFloat($('eye').value) || 1.5,
+      dsmRadius: $('obst').checked ? 1000 : 0,
+      ignoreRadius: parseFloat($('ignore').value) || 15,
+      onStatus: (s) => { if (my === runId) $('status').textContent = s; },
+    });
+    if (my !== runId) return;
+    state.hz = hz;
+    state.yearDays = null;
+    const inf = hz.info;
+    $('meta').textContent = `Bodenhöhe ${Math.round(hz.ground)} m ü. M. (${inf.groundSource}), Augenhöhe ${hz.eye} m · ` +
+      `${inf.tiles} Geländekacheln (${(inf.bytes / 1e6).toFixed(1)} MB)` +
+      (inf.dsmTiles ? ` · Oberflächenmodell ${inf.dsmTiles} km² bis ${inf.dsmRadius} m (Stand ${inf.dsmYears.join(', ')})` : ' · ohne Bäume/Gebäude') +
+      ` · ${(inf.ms / 1000).toFixed(1)} s`;
+    renderDay();
+  } catch (e) {
+    console.error(e);
+    if (my === runId) $('status').textContent = 'Fehler: ' + e.message;
+  } finally {
+    if (my === runId) document.body.classList.remove('busy');
+  }
+}
+
+function classify(track, hz) {
+  const binMin = 5;
+  const bins = Array.from({ length: 1440 / binMin }, () => ({ sun: 0, terrain: 0, obst: 0 }));
+  let sun = 0, terr = 0, obst = 0, first = null, last = null, astro = 0;
+  for (let i = 0; i < track.el.length; i++) {
+    const e = track.el[i];
+    if (e <= 0) continue;
+    astro += track.stepMin;
+    const b = bins[Math.floor((i * track.stepMin) / binMin)];
+    const a = track.az[i];
+    if (e > horizonAt(hz.total, a)) { sun += track.stepMin; b.sun += track.stepMin; if (first === null) first = i; last = i; }
+    else if (e > horizonAt(hz.terrain, a)) { obst += track.stepMin; b.obst += track.stepMin; }
+    else { terr += track.stepMin; b.terrain += track.stepMin; }
+  }
+  return { bins, sun, terr, obst, astro, first: first === null ? null : first * track.stepMin, last: last === null ? null : (last + 1) * track.stepMin };
+}
+
+function renderDay() {
+  const hz = state.hz;
+  if (!hz || !state.date) return;
+  const d = state.date;
+  const track = dayTrack(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), state.lat, state.lon, 1);
+  const c = classify(track, hz);
+  const y = d.getUTCFullYear();
+  const refs = [
+    { track: dayTrack(y, 5, 21, state.lat, state.lon, 5), label: '21. Juni' },
+    { track: dayTrack(y, 11, 21, state.lat, state.lon, 5), label: '21. Dez.' },
+  ];
+  drawPanorama($('pano'), hz, track, refs);
+  drawHistogram($('hist'), c.bins, 5);
+  $('kSun').textContent = fmtHM(c.sun) + ' h';
+  $('kAstro').textContent = fmtHM(c.astro) + ' h';
+  $('kTerr').textContent = fmtHM(c.terr) + ' h';
+  $('kObst').textContent = fmtHM(c.obst) + ' h';
+  $('kFirst').textContent = c.first === null ? '–' : `${fmtHM(c.first)} – ${fmtHM(c.last)}`;
+  $('kObstBox').hidden = !$('obst').checked;
+  renderYear();
+}
+
+function renderYear() {
+  const hz = state.hz;
+  if (!state.yearDays) {
+    const days = [];
+    const n = +slider.max + 1;
+    for (let i = 0; i < n; i++) {
+      const dt = new Date(Date.UTC(state.year, 0, 1) + i * 86400000);
+      const tr = dayTrack(state.year, dt.getUTCMonth(), dt.getUTCDate(), state.lat, state.lon, 3);
+      let eff = 0, astro = 0;
+      for (let k = 0; k < tr.el.length; k++) {
+        if (tr.el[k] <= 0) continue;
+        astro += 3;
+        if (tr.el[k] > horizonAt(hz.total, tr.az[k])) eff += 3;
+      }
+      days.push({ date: dt, eff, astro });
+    }
+    state.yearDays = days;
+  }
+  drawYear($('year'), state.yearDays, dayOfYear(state.date), (i) => setDate(new Date(Date.UTC(state.year, 0, 1) + i * 86400000)));
+}
+
+// ---------- URL (#lat,lon,datum) zum Teilen ----------
+function updateHash() {
+  if (state.lat == null) return;
+  history.replaceState(null, '', `#${state.lat.toFixed(5)},${state.lon.toFixed(5)},${dateInput.value}`);
+}
+
+// ---------- Start ----------
+(function init() {
+  const m = location.hash.slice(1).split(',');
+  const now = new Date();
+  let d = new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()));
+  if (m[2] && /^\d{4}-\d{2}-\d{2}$/.test(m[2])) d = new Date(m[2] + 'T00:00:00Z');
+  setDate(d);
+  const lat = parseFloat(m[0]), lon = parseFloat(m[1]);
+  if (Number.isFinite(lat) && Number.isFinite(lon)) { map.setView([lat, lon], 14); setPoint(lat, lon, false); }
+})();
