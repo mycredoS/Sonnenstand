@@ -33,9 +33,9 @@
       <span id="dateLabel" class="datelabel"></span>
     </div>
     <input id="day" type="range" min="0" max="364" step="1" aria-label="Tag im Jahr">
+    <div id="months" class="months" aria-hidden="true"></div>
     <details class="settings">
       <summary>Einstellungen</summary>
-      <label><input id="obst" type="checkbox" checked> Bäume und Gebäude im Umkreis von 1 km berücksichtigen</label>
       <label>Augenhöhe über Boden (m) <input id="eye" type="number" value="1.5" min="0" max="200" step="0.5"></label>
       <label>Hindernisse im Umkreis ignorieren (m) <input id="ignore" type="number" value="15" min="0" max="200" step="5"></label>
       <p class="small">«Ignorieren» verhindert, dass ein Baum oder Dach direkt am Standort den ganzen Himmel verdeckt. Für einen Balkon oder ein Dach die Augenhöhe erhöhen.</p>
@@ -44,6 +44,12 @@
 
   <section id="results-panel" hidden>
     <p class="coords"><span id="coords"></span> <span id="status" class="status" role="status"></span></p>
+    <div class="toolbar">
+      <div class="segwrap"><span class="seglab">Bäume/Gebäude</span>
+        <div id="tObst" class="seg" role="group" aria-label="Bäume und Gebäude"><button type="button" data-v="on" aria-pressed="true">Ein</button><button type="button" data-v="off" aria-pressed="false">Aus</button></div></div>
+      <div class="segwrap"><span class="seglab">Panorama</span>
+        <div id="tZoom" class="seg" role="group" aria-label="Höhenachse"><button type="button" data-v="zoom" aria-pressed="false">Zoom</button><button type="button" data-v="total" aria-pressed="true">Totale</button></div></div>
+    </div>
     <div class="kpis">
       <div class="kpi sun"><span class="k">Sonne möglich</span><span id="kSun" class="v">–</span></div>
       <div class="kpi"><span class="k">ohne Hindernisse</span><span id="kAstro" class="v">–</span></div>
@@ -71,7 +77,7 @@
     <h2>So wird gerechnet</h2>
     <ul class="small">
       <li>Gelände: <a href="https://docs.geo.admin.ch/visualize-data/terrain-service.html" target="_blank" rel="noopener">swisstopo Terrain-Dienst</a> (swissALTI3D, swissALTIRegio; inkl. Grenzgebiete) bis 150 km, mit Erdkrümmung und Lichtbrechung (k = 0,13).</li>
-      <li>Bäume und Gebäude: <a href="https://www.swisstopo.admin.ch/en/height-model-swisssurface3d-raster" target="_blank" rel="noopener">swissSURFACE3D Raster</a> im Umkreis von 1 km (1–2 m Auflösung). Wald gilt ganzjährig als undurchsichtig, auch Laubwald im Winter.</li>
+      <li>Bäume und Gebäude (ein-/ausschaltbar): <a href="https://www.swisstopo.admin.ch/en/height-model-swisssurface3d-raster" target="_blank" rel="noopener">swissSURFACE3D Raster</a> im Umkreis von 1 km (1–2 m Auflösung). Wald gilt ganzjährig als undurchsichtig, auch Laubwald im Winter.</li>
       <li>Bodenhöhe: <a href="https://www.swisstopo.admin.ch/en/height-model-swissalti3d" target="_blank" rel="noopener">swissALTI3D</a>.</li>
       <li>Sonnenstand: NOAA-Formeln, scheinbare Höhe inkl. Refraktion. «Sonne» heisst: Sonnenmittelpunkt über dem Horizont. Zeiten in Schweizer Ortszeit (MEZ/MESZ).</li>
       <li>Kein Wetter, keine Bewölkung. Prototyp: Werte sind Näherungen.</li>

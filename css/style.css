@@ -30,7 +30,17 @@ a { color: var(--accent); }
 .daterow button { font-size: 20px; width: 40px; height: 40px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--text); }
 #date { font-size: 16px; height: 40px; padding: 0 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--text); }
 .datelabel { color: var(--text2); font-size: .9rem; }
-#day { width: 100%; margin: 12px 0 4px; height: 28px; accent-color: var(--sun); }
+#day { width: 100%; margin: 12px 0 0; height: 28px; accent-color: var(--sun); }
+.months { position: relative; height: 22px; margin: 0 10px 4px; font-size: 11px; color: var(--text2); }
+.months span { position: absolute; top: 0; padding-top: 5px; border-left: 1px solid var(--text2); padding-left: 2px; cursor: pointer; white-space: nowrap; line-height: 1; }
+@media (max-width: 480px) { .months { font-size: 9.5px; } }
+.toolbar { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 10px 0 2px; }
+.segwrap { display: flex; align-items: center; gap: 8px; font-size: .88rem; }
+.seglab { color: var(--text2); }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.seg button { font: inherit; font-size: .88rem; padding: 6px 12px; min-height: 36px; border: 0; background: var(--surface); color: var(--text); cursor: pointer; }
+.seg button + button { border-left: 1px solid var(--line); }
+.seg button[aria-pressed="true"] { background: var(--text); color: var(--bg); }
 .settings { margin-top: 6px; font-size: .92rem; }
 .settings label { display: block; margin: 8px 0; }
 .settings input[type=number] { width: 80px; font-size: 16px; margin-left: 6px; }
@@ -64,6 +74,7 @@ a { color: var(--accent); }
 .hour-dot { fill: var(--sun); stroke: var(--surface); stroke-width: 2; }
 .hour-dot.off { fill: var(--blocked); }
 .hour-lab { font-size: 10px; }
+.halo { paint-order: stroke; stroke: var(--surface); stroke-width: 3px; stroke-linejoin: round; }
 .bar-sun { fill: var(--sun); } .bar-terrain { fill: var(--terrain); } .bar-obst { fill: var(--obst); }
 .year-eff { fill: var(--sun); opacity: .85; }
 .year-astro { fill: none; stroke: var(--text2); stroke-width: 2; }

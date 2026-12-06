@@ -35,56 +35,67 @@ function tooltip(container) {
  * Panorama: Horizont (Gelände grau, Bäume/Gebäude grün) und Sonnenbahn des Tages.
  * hz: Ergebnis computeHorizon; track: dayTrack; refs: [{track, label}] (Sonnenwenden)
  */
-export function drawPanorama(svg, hz, track, refs = []) {
+export function drawPanorama(svg, hz, track, refs = [], opts = {}) {
   clear(svg);
-  const W = 800, H = 300, ml = 36, mr = 8, mt = 10, mb = 26;
+  const showObst = opts.showObst !== false;
+  const hzTot = showObst ? hz.total : hz.terrain;
+  const W = 800, H = 300, ml = 36, mr = 8, mt = 18, mb = 26;
   svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
-  // Bereich: Azimut 0..360 (Nord am Rand, Süd in der Mitte)
-  let maxEl = 30;
-  for (const r of [track, ...refs.map((x) => x.track)]) for (const v of r.el) maxEl = Math.max(maxEl, v);
-  for (const v of hz.total) maxEl = Math.max(maxEl, v);
-  maxEl = Math.min(90, Math.ceil((maxEl + 3) / 10) * 10);
+  // y-Achse: «Totale» = bis zum Höchststand am 21. Juni, «Zoom» = bis zum Höchststand des gewählten Tages
+  let peak = 0;
+  const scaleTrack = opts.zoom ? track : (opts.juneTrack || track);
+  for (const v of scaleTrack.el) peak = Math.max(peak, v);
+  const stepE = opts.zoom ? 5 : 10;
+  const maxEl = Math.min(90, Math.max(10, Math.ceil((peak + 2) / stepE) * stepE));
   const minEl = -5;
   const x = (az) => ml + (az / 360) * (W - ml - mr);
   const y = (e) => mt + ((maxEl - e) / (maxEl - minEl)) * (H - mt - mb);
 
-  const g = el('g', {}, svg);
+  // Zeichnungen auf die Plotfläche beschneiden
+  const cid = 'clip-' + svg.id;
+  const defs = el('defs', {}, svg);
+  const cp = el('clipPath', { id: cid }, defs);
+  el('rect', { x: ml, y: mt, width: W - ml - mr, height: H - mt - mb }, cp);
+  const axes = el('g', {}, svg);
+  const g = el('g', { 'clip-path': `url(#${cid})` }, svg);
   // Raster
-  for (let e = 0; e <= maxEl; e += 10) {
-    el('line', { x1: ml, x2: W - mr, y1: y(e), y2: y(e), class: e === 0 ? 'axis0' : 'grid' }, g);
-    el('text', { x: ml - 4, y: y(e) + 4, class: 'lab', 'text-anchor': 'end' }, g).textContent = e + '°';
+  for (let e = 0; e <= maxEl; e += stepE) {
+    el('line', { x1: ml, x2: W - mr, y1: y(e), y2: y(e), class: e === 0 ? 'axis0' : 'grid' }, axes);
+    el('text', { x: ml - 4, y: y(e) + 4, class: 'lab', 'text-anchor': 'end' }, axes).textContent = e + '°';
   }
   for (const [az, t] of Object.entries(AZ_LABEL)) {
-    el('line', { x1: x(+az), x2: x(+az), y1: mt, y2: H - mb, class: 'grid' }, g);
-    el('text', { x: x(+az), y: H - 8, class: 'lab', 'text-anchor': 'middle' }, g).textContent = t;
+    el('line', { x1: x(+az), x2: x(+az), y1: mt, y2: H - mb, class: 'grid' }, axes);
+    el('text', { x: x(+az), y: H - 8, class: 'lab', 'text-anchor': 'middle' }, axes).textContent = t;
   }
-  // Flächen: total (grün) unter Gelände (grau)
+  // Flächen: Bäume/Gebäude (grün) unter Gelände (grau)
   const n = hz.total.length;
   const poly = (arr) => {
     let d = `M${x(0)},${y(minEl)}`;
     for (let i = 0; i <= n; i++) d += `L${x((i * 360) / n)},${y(Math.max(minEl, arr[i % n]))}`;
     return d + `L${x(360)},${y(minEl)}Z`;
   };
-  el('path', { d: poly(hz.total), class: 'area-obst' }, g);
+  if (showObst) el('path', { d: poly(hz.total), class: 'area-obst' }, g);
   el('path', { d: poly(hz.terrain), class: 'area-terrain' }, g);
 
-  // Referenzbahnen (Sonnenwenden)
+  // Referenzbahnen (Sonnenwenden); Beschriftung links unter dem Aufgangspunkt,
+  // damit sie die Stundenmarken des gewählten Tages nicht überdeckt.
   for (const r of refs) {
     const pts = [];
     for (let i = 0; i < r.track.el.length; i += 5) if (r.track.el[i] > minEl) pts.push([r.track.az[i], r.track.el[i]]);
     drawPath(g, pts, 'ref-path', x, y);
-    // Beschriftung am höchsten Punkt
-    let bi = 0; for (let i = 0; i < r.track.el.length; i++) if (r.track.el[i] > r.track.el[bi]) bi = i;
-    el('text', { x: x(r.track.az[bi]), y: y(r.track.el[bi]) - 5, class: 'lab ref-lab', 'text-anchor': 'middle' }, g).textContent = r.label;
+    let si = r.track.el.findIndex((v) => v > 0);
+    if (si < 0) continue;
+    el('text', { x: x(r.track.az[si]) - 4, y: y(0) + 14, class: 'lab ref-lab halo', 'text-anchor': 'end' }, g).textContent = r.label;
   }
 
   // Sonnenbahn des Tages: sichtbar (gelb) / verdeckt (gestrichelt)
   let seg = [], vis = null;
   const flush = () => { if (seg.length > 1) drawPath(g, seg, vis ? 'sun-path' : 'sun-blocked', x, y); };
+  const labels = el('g', {}, svg);
   for (let i = 0; i < track.el.length; i++) {
     const e = track.el[i], a = track.az[i];
     if (e < minEl) { flush(); seg = []; vis = null; continue; }
-    const v = e > horizonAt(hz.total, a);
+    const v = e > horizonAt(hzTot, a);
     if (vis !== null && v !== vis) { seg.push([a, e]); flush(); seg = [[a, e]]; } else seg.push([a, e]);
     vis = v;
   }
@@ -94,9 +105,9 @@ export function drawPanorama(svg, hz, track, refs = []) {
   for (let i = 0; i < track.el.length; i += perH) {
     const e = track.el[i];
     if (e < 0) continue;
-    const vis2 = e > horizonAt(hz.total, track.az[i]);
-    el('circle', { cx: x(track.az[i]), cy: y(e), r: 3.5, class: vis2 ? 'hour-dot' : 'hour-dot off' }, g);
-    el('text', { x: x(track.az[i]), y: y(e) - 7, class: 'lab hour-lab', 'text-anchor': 'middle' }, g).textContent = (i / perH) + 'h';
+    const vis2 = e > horizonAt(hzTot, track.az[i]);
+    el('circle', { cx: x(track.az[i]), cy: y(e), r: 3.5, class: vis2 ? 'hour-dot' : 'hour-dot off' }, labels);
+    el('text', { x: x(track.az[i]), y: y(e) - 7, class: 'lab hour-lab halo', 'text-anchor': 'middle' }, labels).textContent = (i / perH) + 'h';
   }
 
   // Hover: Azimut, Horizontwinkel, Sonne
@@ -112,7 +123,7 @@ export function drawPanorama(svg, hz, track, refs = []) {
     const ht = horizonAt(hz.terrain, az), hto = horizonAt(hz.total, az);
     const di = hz.terrainDist[Math.round(az / (360 / n)) % n];
     let html = `<b>Azimut ${az.toFixed(0)}°</b><br>Gelände: ${ht.toFixed(1)}° (${(di / 1000).toFixed(1)} km)`;
-    if (hto > ht + 0.05) html += `<br>Bäume/Gebäude: ${hto.toFixed(1)}°`;
+    if (showObst && hto > ht + 0.05) html += `<br>Bäume/Gebäude: ${hto.toFixed(1)}°`;
     tip.show(html, ev.clientX - box.getBoundingClientRect().left, ev.clientY - box.getBoundingClientRect().top);
   });
   hit.addEventListener('pointerleave', () => { tip.hide(); cross.setAttribute('visibility', 'hidden'); });
