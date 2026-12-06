@@ -6,23 +6,23 @@
 <title>Sonnenstand – Sonnenverlauf für jeden Punkt der Schweiz</title>
 <meta name="description" content="Topografisch mögliche Sonnenscheindauer für jeden Punkt der Schweiz, berechnet aus swisstopo-Höhenmodellen.">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://wmts.geo.admin.ch; connect-src https://3d.geo.admin.ch https://data.geo.admin.ch https://api3.geo.admin.ch; worker-src 'self' blob:; base-uri 'none'; form-action 'none'">
-<link rel="stylesheet" href="vendor/leaflet/leaflet.css?v=202612062107">
-<link rel="stylesheet" href="css/style.css?v=202612062107">
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css?v=202612062111">
+<link rel="stylesheet" href="css/style.css?v=202612062111">
 </head>
 <body>
 <header id="top">
   <h1>Sonnenstand</h1>
-  <nav class="tabs"><a href="index.html" aria-current="page">Sonne an einem Punkt</a><a href="karte.html">Schattenkarte</a><a href="info.html" class="tab-info">Info</a></nav>
+  <nav class="tabs"><a href="index.html" aria-current="page">Sonne an einem Punkt</a><a href="karte.html" id="navKarte">Schattenkarte</a><a href="info.html" class="tab-info">Info</a></nav>
 </header>
 
 <main>
   <p class="sub">Wie lange kann die Sonne an einem Ort scheinen – nur aufgrund von Bergen, Bäumen und Gebäuden, ohne Wetter.</p>
   <section class="mapwrap">
     <div class="searchbox">
-      <input id="search" type="search" placeholder="Adresse oder Ort suchen …" autocomplete="off" aria-label="Adresse suchen">
+      <div class="searchrow"><input id="search" type="search" placeholder="Adresse oder Ort suchen …" autocomplete="off" aria-label="Adresse suchen"><button id="locate" type="button" class="locate" title="Mein Standort" aria-label="Mein Standort">◎ <span>Mein Standort</span></button></div>
       <ul id="results" class="results"></ul>
     </div>
-    <div id="map" aria-label="Karte: Punkt anklicken"></div>
+    <div class="mapbox"><div id="map" aria-label="Karte: Punkt anklicken"></div></div>
     <p class="hint">Punkt auf der Karte antippen oder Adresse suchen.</p>
   </section>
 
@@ -80,9 +80,9 @@
   Karte: <a href="https://leafletjs.com/" target="_blank" rel="noopener">Leaflet</a> ·
   <a href="https://github.com/mycredoS/Sonnenstand" target="_blank" rel="noopener">Quellcode</a>
 </footer>
-<script src="js/header.js?v=202612062107"></script>
-<script src="vendor/leaflet/leaflet.js?v=202612062107"></script>
-<script src="vendor/geotiff/geotiff.js?v=202612062107"></script>
-<script type="module" src="js/main.js?v=202612062107"></script>
+<script src="js/header.js?v=202612062111"></script>
+<script src="vendor/leaflet/leaflet.js?v=202612062111"></script>
+<script src="vendor/geotiff/geotiff.js?v=202612062111"></script>
+<script type="module" src="js/main.js?v=202612062111"></script>
 </body>
 </html>

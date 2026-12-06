@@ -1,6 +1,7 @@
-import { computeHorizon, horizonAt } from './horizon.js?v=202612062107';
-import { dayTrack } from './sun.js?v=202612062107';
-import { drawPanorama, drawHistogram, drawYear, fmtHM } from './charts.js?v=202612062107';
+import { computeHorizon, horizonAt } from './horizon.js?v=202612062111';
+import { dayTrack } from './sun.js?v=202612062111';
+import { mapMessage, locateButton } from './ui.js?v=202612062111';
+import { drawPanorama, drawHistogram, drawYear, fmtHM } from './charts.js?v=202612062111';
 
 const $ = (id) => document.getElementById(id);
 const state = { lat: null, lon: null, hz: null, date: null, year: null, yearDays: {}, showObst: true, zoom: false };
@@ -14,6 +15,8 @@ const luftbild = L.tileLayer(wmts('ch.swisstopo.swissimage', 'jpeg'), { maxNativ
 karte.addTo(map);
 L.control.layers({ 'Landeskarte': karte, 'Luftbild': luftbild }, {}, { position: 'topright' }).addTo(map);
 let marker = null;
+const mapMsg = mapMessage(document.querySelector('.mapbox'));
+locateButton($('locate'), (lat, lon) => { map.setView([lat, lon], 16); setPoint(lat, lon, true); }, (t) => { $('results-panel').hidden = false; $('status').textContent = t; });
 map.on('click', (e) => setPoint(e.latlng.lat, e.latlng.lng, true));
 
 // ---------- Adresssuche (swisstopo SearchServer) ----------
@@ -97,7 +100,7 @@ async function setPoint(lat, lon, fromUser) {
       eyeHeight: parseFloat($('eye').value) || 1.5,
       dsmRadius: 1000,
       ignoreRadius: parseFloat($('ignore').value) || 15,
-      onStatus: (s) => { if (my === runId) $('status').textContent = s; },
+      onStatus: (s) => { if (my === runId) { $('status').textContent = s; mapMsg.show(s); } },
     });
     if (my !== runId) return;
     state.hz = hz;
@@ -108,7 +111,11 @@ async function setPoint(lat, lon, fromUser) {
       (inf.dsmTiles ? ` · Oberflächenmodell ${inf.dsmTiles} km² bis ${inf.dsmRadius} m (Stand ${inf.dsmYears.join(', ')})` : ' · ohne Bäume/Gebäude') +
       ` · ${(inf.ms / 1000).toFixed(1)} s`;
     renderDay();
+    mapMsg.hide();
+    // Auf dem Handy direkt zu den Ergebnissen springen
+    if (fromUser && window.innerWidth < 700) $('results-panel').scrollIntoView({ behavior: 'smooth', block: 'start' });
   } catch (e) {
+    mapMsg.hide();
     console.error(e);
     if (my === runId) $('status').textContent = 'Fehler: ' + e.message;
   } finally {
@@ -197,8 +204,14 @@ window.addEventListener('resize', () => { clearTimeout(rsT); rsT = setTimeout(re
 
 // ---------- URL (#lat,lon,datum) zum Teilen ----------
 function updateHash() {
-  if (state.lat == null) return;
+  const nav = $('navKarte');
+  if (state.lat == null) {
+    if (nav && dateInput.value) nav.href = `karte.html#d=${dateInput.value}`;
+    return;
+  }
   history.replaceState(null, '', `#${state.lat.toFixed(5)},${state.lon.toFixed(5)},${dateInput.value}`);
+  // Schattenkarte am selben Ort und Datum öffnen
+  if (nav) nav.href = `karte.html#lat=${state.lat.toFixed(5)}&lon=${state.lon.toFixed(5)}&z=16&d=${dateInput.value}&mlat=${state.lat.toFixed(5)}&mlon=${state.lon.toFixed(5)}`;
 }
 
 // ---------- Start ----------

@@ -109,3 +109,41 @@ body.busy .shadow-canvas { opacity: .6; }
 .info { max-width: 760px; }
 .info ul { padding-left: 18px; }
 .info li { margin: 6px 0; }
+/* Suche + Standort */
+.searchrow { display: flex; gap: 6px; }
+.searchrow #search { flex: 1; min-width: 0; }
+.locate { font: inherit; font-size: .9rem; white-space: nowrap; padding: 0 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--text); cursor: pointer; }
+@media (max-width: 480px) { .locate span { display: none; } .locate { font-size: 1.2rem; padding: 0 12px; } }
+/* Karte mit Überlagerungen */
+.mapbox { position: relative; }
+.map-msg { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); z-index: 1002; background: var(--surface); color: var(--text); border-radius: 18px; padding: 6px 14px 9px; box-shadow: 0 2px 10px rgba(0,0,0,.25); font-size: .88rem; display: flex; align-items: center; gap: 8px; max-width: 90%; }
+.map-msg[hidden] { display: none; }
+.map-msg .spin { width: 14px; height: 14px; border: 2px solid var(--line); border-top-color: var(--accent); border-radius: 50%; animation: spin .8s linear infinite; flex: none; }
+.map-msg .bar { position: absolute; left: 14px; right: 14px; bottom: 4px; height: 3px; background: var(--line); border-radius: 2px; overflow: hidden; }
+.map-msg .bar > span { display: block; height: 100%; background: var(--accent); transition: width .2s; }
+.map-msg.indet .bar > span { animation: indet 1.2s ease-in-out infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes indet { 0% { margin-left: -35%; } 100% { margin-left: 100%; } }
+.map-hint { position: absolute; top: 54px; left: 50%; transform: translateX(-50%); z-index: 1001; font: inherit; font-size: .88rem; background: #191919; color: #fff; border: 0; border-radius: 18px; padding: 8px 14px; box-shadow: 0 2px 10px rgba(0,0,0,.3); cursor: pointer; white-space: nowrap; }
+.map-hint[hidden] { display: none; }
+.crosshair { position: absolute; left: 50%; top: 30vh; width: 22px; height: 22px; margin: -11px 0 0 -11px; z-index: 460; pointer-events: none; }
+.crosshair::before, .crosshair::after { content: ""; position: absolute; background: #191919; box-shadow: 0 0 0 1px #fff; }
+.crosshair::before { left: 10px; top: 0; width: 2px; height: 22px; }
+.crosshair::after { top: 10px; left: 0; height: 2px; width: 22px; }
+.crosshair[hidden] { display: none; }
+/* Zeitleiste auf der Karte */
+.timebar { position: absolute; left: 8px; right: 8px; bottom: 22px; z-index: 1001; background: color-mix(in srgb, var(--surface) 88%, transparent); backdrop-filter: blur(4px); border-radius: 10px; padding: 6px 12px 2px; box-shadow: 0 2px 12px rgba(0,0,0,.25); }
+.timebar .timerow { gap: 10px; }
+.timebar .clock { font-size: 1.35rem; }
+.timebar .play { min-height: 36px; padding: 6px 12px; }
+.where { color: var(--text); }
+.timetrack { position: relative; height: 30px; margin: 4px 10px 0; }
+.timegrad { position: absolute; left: 0; right: 0; top: 11px; height: 8px; border-radius: 4px; background: var(--line); }
+.timetrack input[type=range] { position: absolute; left: -10px; right: -10px; width: calc(100% + 20px); top: 0; height: 30px; margin: 0; background: transparent; -webkit-appearance: none; appearance: none; }
+.timetrack input[type=range]::-webkit-slider-runnable-track { background: transparent; height: 30px; }
+.timetrack input[type=range]::-moz-range-track { background: transparent; }
+.timetrack input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 22px; height: 22px; margin-top: 4px; border-radius: 50%; background: #fff; border: 3px solid #191919; box-shadow: 0 1px 4px rgba(0,0,0,.4); }
+.timetrack input[type=range]::-moz-range-thumb { width: 18px; height: 18px; border-radius: 50%; background: #fff; border: 3px solid #191919; }
+.timebar .hours { margin: 0 10px 2px; height: 16px; }
+.linkbtn { font: inherit; font-size: .85rem; background: none; border: 0; padding: 4px 0 0; color: var(--text2); text-decoration: underline; cursor: pointer; }
+@media (max-width: 600px) { .map-tall { height: 70vh !important; } .timebar { left: 4px; right: 4px; padding: 4px 8px 0; } .where { flex-basis: 100%; font-size: .8rem; } }

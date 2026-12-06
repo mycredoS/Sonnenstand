@@ -1,10 +1,11 @@
 // Funktion 2: Sonne/Schatten auf der Karte für einen Tag, mit Zeitregler und Tagesablauf.
-import * as terrain from './terrain.js?v=202612062107';
-import { Dsm } from './dsm.js?v=202612062107';
-import { wgs84ToLv95, lv95ToWgs84 } from './lv95.js?v=202612062107';
-import { sunPosition, refraction, zurichOffsetMinutes, dayTrack } from './sun.js?v=202612062107';
-import { computeHorizon, horizonAt, BANDS } from './horizon.js?v=202612062107';
-import { ShadowRenderer } from './shadowgl.js?v=202612062107';
+import * as terrain from './terrain.js?v=202612062111';
+import { Dsm } from './dsm.js?v=202612062111';
+import { wgs84ToLv95, lv95ToWgs84 } from './lv95.js?v=202612062111';
+import { sunPosition, refraction, zurichOffsetMinutes, dayTrack } from './sun.js?v=202612062111';
+import { computeHorizon, horizonAt, BANDS } from './horizon.js?v=202612062111';
+import { mapMessage, mapHint, locateButton } from './ui.js?v=202612062111';
+import { ShadowRenderer } from './shadowgl.js?v=202612062111';
 
 const $ = (id) => document.getElementById(id);
 const RAD = Math.PI / 180;
@@ -29,6 +30,9 @@ L.control.layers({ 'Landeskarte grau': grau, 'Landeskarte farbig': farbe, 'Luftb
 const canvas = document.createElement('canvas');
 canvas.className = 'shadow-canvas';
 map.getContainer().appendChild(canvas);
+const mapBox = document.querySelector('.mapbox');
+const mapMsg = mapMessage(mapBox);
+const hint = mapHint(mapBox, () => map.zoomIn(1));
 let renderer = null;
 try { renderer = new ShadowRenderer(canvas); } catch (e) { $('status').textContent = 'Fehler: ' + e.message; }
 
@@ -126,14 +130,89 @@ function draw(fast = false) {
   });
 }
 
+// ---------- Sonne an einem Punkt (CPU, gleiche Methode wie der Shader) ----------
+function gridAt(g, E, N) {
+  const [x0, y0, x1, y1] = g.box;
+  if (E < x0 || N < y0 || E > x1 || N > y1) return null;
+  const i = Math.min(g.w - 1, Math.floor(((E - x0) / (x1 - x0)) * g.w));
+  const j = Math.min(g.h - 1, Math.floor(((N - y0) / (y1 - y0)) * g.h));
+  return g.data[j * g.w + i];
+}
+function sunAtPoint(R, lat, lon, date) {
+  const p = sunPosition(date, lat, lon);
+  const el = p.elevation + refraction(p.elevation);
+  if (el <= 0) return 0; // Nacht
+  const [E, N] = wgs84ToLv95(lat, lon);
+  const pe = E - R.o[0], pn = N - R.o[1];
+  const h00 = gridAt(R.fine, pe, pn);
+  if (h00 == null || h00 < -1000) return -1; // ausserhalb
+  const h0 = h00 + 0.5;
+  const a = p.azimuth * RAD;
+  let dE = Math.sin(a) * R.east[0] + Math.cos(a) * R.north[0];
+  let dN = Math.sin(a) * R.east[1] + Math.cos(a) * R.north[1];
+  const l = Math.hypot(dE, dN); dE /= l; dN /= l;
+  const tan = Math.tan(el * RAD);
+  const curv = (1 - 0.13) / (2 * 6371000);
+  if (R.far) {
+    const ang = horizonAt(R.far.terrain, p.azimuth);
+    const fd = R.far.terrainDist[Math.round(p.azimuth / 0.5) % R.far.terrain.length];
+    if (fd > 0 && R.far.h0 + Math.tan(ang * RAD) * fd - h0 > tan * fd) return 1;
+  }
+  let d = R.fine.res;
+  for (let i = 0; i < 2000; i++) {
+    const qe = pe + dE * d, qn = pn + dN * d;
+    let h = gridAt(R.fine, qe, qn), st;
+    if (h != null) st = Math.max(R.fine.res, d * 0.02);
+    else { h = gridAt(R.coarse, qe, qn); if (h == null) break; st = Math.max(R.coarse.res * 0.7, d * 0.02); }
+    if (R.hMax - h0 < tan * d) break;
+    if (h - h0 - curv * d * d > tan * d) return 1; // Schatten
+    d += st;
+  }
+  return 2; // Sonne
+}
+function whereLatLng() {
+  return state.marker ? state.marker.getLatLng() : map.getCenter();
+}
+function updateTimeGradient() {
+  const R = state.region;
+  const grad = $('timeGrad');
+  if (!R || !state.date) { grad.style.background = ''; return; }
+  const ll = whereLatLng();
+  const d = state.date;
+  const noon = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), 11));
+  const off = zurichOffsetMinutes(noon);
+  const base = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()) - off * 60000;
+  const COL = { 0: '#3b4170', 1: '#9aa3d6', 2: '#f5c400', '-1': '#cccccc' };
+  const stops = [];
+  let prev = null, sunMin = 0, first = null, last = null;
+  const step = 5;
+  for (let m = 0; m <= 1440; m += step) {
+    const v = m < 1440 ? sunAtPoint(R, ll.lat, ll.lng, new Date(base + (m + step / 2) * 60000)) : prev;
+    if (v === 2) { sunMin += step; if (first === null) first = m; last = m + step; }
+    if (v !== prev) {
+      const pct = (m / 1440) * 100;
+      if (prev !== null) stops.push(`${COL[prev]} ${pct.toFixed(2)}%`);
+      stops.push(`${COL[v]} ${pct.toFixed(2)}%`);
+      prev = v;
+    }
+  }
+  stops.push(`${COL[prev]} 100%`);
+  grad.style.background = `linear-gradient(to right, ${stops.join(', ')})`;
+  const fmt = (m) => `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`;
+  const where = state.marker ? 'am Punkt' : 'in der Kartenmitte';
+  $('sunWhere').textContent = sunMin ? `Sonne ${where}: ${fmt(first)}–${fmt(last)} (${Math.floor(sunMin / 60)} h ${sunMin % 60} min)` : `Keine Sonne ${where}`;
+  $('crosshair').hidden = !!state.marker;
+}
+
 // ---------- Daten für den Ausschnitt laden ----------
 let loadId = 0;
 async function loadRegion() {
   if (!renderer) return;
   if (map.getZoom() < 11) {
-    $('status').textContent = 'Für die Schattenkarte näher heranzoomen.';
+    hint.show('Für die Schattenkarte näher heranzoomen (+)');
     return;
   }
+  hint.hide();
   const my = ++loadId;
   const b = map.getBounds();
   const corners = [b.getSouthWest(), b.getNorthEast(), b.getNorthWest(), b.getSouthEast()].map((c) => wgs84ToLv95(c.lat, c.lng));
@@ -147,13 +226,13 @@ async function loadRegion() {
   // vorhandene Daten weiterverwenden, wenn der Ausschnitt drin liegt
   const P = state.region;
   if (P && P.useDsm === useDsm && P.abs[0] <= e0 + margin && P.abs[1] <= n0 + margin && P.abs[2] >= e1 - margin && P.abs[3] >= n1 - margin && P.side < side * 2.5) {
-    updateMesh(); draw(); return;
+    updateMesh(); draw(); updateTimeGradient(); return;
   }
   const cE = (e0 + e1) / 2, cN = (n0 + n1) / 2;
   const [clat, clon] = lv95ToWgs84(cE, cN);
   const fineMax = Math.min(window.innerWidth, 1400) < 700 ? 768 : 1024;
   const res = useDsm ? Math.max(1, Math.ceil((side + 2 * margin) / fineMax)) : Math.max(8, (side + 2 * margin) / (fineMax * 0.75));
-  const status = (t) => { if (my === loadId) $('status').textContent = t; };
+  const status = (t) => { if (my === loadId) { mapMsg.show(t); } };
   document.body.classList.add('busy');
   try {
     const t0 = performance.now();
@@ -229,10 +308,14 @@ async function loadRegion() {
     const mb = (performance.now() - t0) / 1000;
     $('meta').textContent = `Ausschnitt ${(side / 1000).toFixed(1)} km · Raster ${res.toFixed(res < 10 ? 0 : 0)} m ` +
       (useDsm ? `mit Bäumen/Gebäuden (swissSURFACE3D, Stand ${years.join(', ')})` : 'nur Gelände') + ` · Umgebung bis ${Math.round(cHalf / 1000)} km · ${mb.toFixed(1)} s`;
-    status(state.showObst && !useDsm ? 'Für Bäume/Gebäude näher heranzoomen (Ausschnitt unter ca. 3 km).' : '');
+    mapMsg.hide();
+    $('status').textContent = '';
+    if (state.showObst && !useDsm) hint.show('Bäume und Gebäude: näher heranzoomen (+)'); else hint.hide();
+    updateTimeGradient();
   } catch (e) {
     console.error(e);
-    status('Fehler: ' + e.message);
+    mapMsg.hide();
+    $('status').textContent = 'Fehler: ' + e.message;
   } finally {
     if (my === loadId) document.body.classList.remove('busy');
   }
@@ -247,6 +330,32 @@ map.on('move', () => {
 map.on('zoomstart', () => { canvas.style.visibility = 'hidden'; });
 map.on('zoomend', () => { canvas.style.visibility = 'visible'; });
 map.on('moveend', () => { updateHash(); clearTimeout(moveT); moveT = setTimeout(loadRegion, 500); });
+
+// ---------- Punkt antippen: Markierung + Link zum Sonnenverlauf ----------
+const cross = document.createElement('div');
+cross.id = 'crosshair'; cross.className = 'crosshair'; cross.setAttribute('aria-hidden', 'true');
+mapBox.appendChild(cross);
+function placeCross() { const sz = map.getSize(); cross.style.top = sz.y / 2 + 'px'; cross.style.left = sz.x / 2 + 'px'; }
+placeCross();
+map.on('resize', placeCross);
+function setMarker(lat, lon, open = true) {
+  if (!state.marker) {
+    state.marker = L.marker([lat, lon]).addTo(map);
+  } else state.marker.setLatLng([lat, lon]);
+  const box = document.createElement('div');
+  const a = document.createElement('a');
+  a.textContent = 'Sonnenverlauf an diesem Punkt →';
+  a.href = `index.html#${lat.toFixed(5)},${lon.toFixed(5)},${dateInput.value}`;
+  const rm = document.createElement('button');
+  rm.type = 'button'; rm.className = 'linkbtn'; rm.textContent = 'Markierung entfernen';
+  rm.addEventListener('click', () => { map.removeLayer(state.marker); state.marker = null; updateHash(); updateTimeGradient(); });
+  box.append(a, document.createElement('br'), rm);
+  state.marker.bindPopup(box);
+  if (open) state.marker.openPopup();
+  updateHash();
+  updateTimeGradient();
+}
+map.on('click', (e) => setMarker(e.latlng.lat, e.latlng.lng));
 map.on('resize', () => { resizeCanvas(1); updateMesh(); draw(); });
 
 // ---------- Datum ----------
@@ -274,7 +383,9 @@ function setDate(d, fromSlider = false, fast = false) {
   $('dateLabel').textContent = d.toLocaleDateString('de-CH', { timeZone: 'UTC', weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' });
   updateHash();
   if (fast) drawFast(); else draw();
+  clearTimeout(gradT); gradT = setTimeout(updateTimeGradient, fast ? 150 : 0);
 }
+let gradT = null;
 dateInput.addEventListener('change', () => { if (dateInput.value) setDate(new Date(dateInput.value + 'T00:00:00Z')); });
 slider.addEventListener('input', () => setDate(new Date(Date.UTC(state.year, 0, 1) + slider.value * 86400000), true, true));
 $('prevDay').addEventListener('click', () => setDate(new Date(state.date.getTime() - 86400000)));
@@ -369,6 +480,14 @@ function updateHash() {
   if (!state.date) return;
   const c = map.getCenter();
   const q = new URLSearchParams({ lat: c.lat.toFixed(5), lon: c.lng.toFixed(5), z: map.getZoom(), d: dateInput.value, t: Math.round(state.minute) });
+  const nav = $('navPunkt');
+  if (state.marker) {
+    const m = state.marker.getLatLng();
+    q.set('mlat', m.lat.toFixed(5)); q.set('mlon', m.lng.toFixed(5));
+    nav.href = `index.html#${m.lat.toFixed(5)},${m.lng.toFixed(5)},${dateInput.value}`;
+    const a = state.marker.getPopup() && state.marker.getPopup().getContent().querySelector('a');
+    if (a) a.href = nav.href;
+  } else nav.href = `index.html#,,${dateInput.value}`;
   history.replaceState(null, '', '#' + q.toString());
 }
 
@@ -383,5 +502,8 @@ function updateHash() {
   const lat = parseFloat(params.get('lat')), lon = parseFloat(params.get('lon')), z = parseFloat(params.get('z'));
   if (Number.isFinite(lat) && Number.isFinite(lon)) map.setView([lat, lon], Number.isFinite(z) ? z : 14);
   setDate(d);
+  const ml = parseFloat(params.get('mlat')), mo = parseFloat(params.get('mlon'));
+  if (Number.isFinite(ml) && Number.isFinite(mo)) setMarker(ml, mo, false);
   loadRegion();
 })();
+locateButton($('locate'), (lat, lon) => { map.setView([lat, lon], 16); setMarker(lat, lon, false); }, (t) => { $('status').textContent = t; });

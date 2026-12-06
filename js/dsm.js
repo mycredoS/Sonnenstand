@@ -4,7 +4,7 @@
 // Kacheln werden über die STAC-API gefunden: https://data.geo.admin.ch/api/stac/v0.9/
 // Benötigt window.GeoTIFF (geotiff.js, vendor/geotiff/geotiff.js).
 
-import { wgs84ToLv95, lv95ToWgs84 } from './lv95.js?v=202612062107';
+import { wgs84ToLv95, lv95ToWgs84 } from './lv95.js?v=202612062111';
 
 const STAC = 'https://data.geo.admin.ch/api/stac/v0.9/collections/';
 
