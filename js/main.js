@@ -191,6 +191,10 @@ function renderYear() {
   drawYear($('year'), state.yearDays[key], dayOfYear(state.date), (i) => setDate(new Date(Date.UTC(state.year, 0, 1) + i * 86400000)));
 }
 
+// Neu zeichnen bei Grössenänderung (Drehen des Handys)
+let rsT = null;
+window.addEventListener('resize', () => { clearTimeout(rsT); rsT = setTimeout(renderDay, 200); });
+
 // ---------- URL (#lat,lon,datum) zum Teilen ----------
 function updateHash() {
   if (state.lat == null) return;

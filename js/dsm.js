@@ -74,10 +74,42 @@ export class Dsm {
     return this.tiles.length;
   }
 
+  // Lädt alle 1-km-Kacheln, die das LV95-Rechteck schneiden; res = gewünschte Auflösung (m).
+  async loadBox(e0, n0, e1, n1, res, onProgress) {
+    const best = await stacLatest('ch.swisstopo.swisssurface3d-raster', e0, n0, e1, n1, /_0\.5_2056_\d+\.tif$/);
+    const list = [...best.values()].filter((t) => {
+      const [ek, nk] = t.key.split('-').map(Number);
+      t.ek = ek; t.nk = nk;
+      return (ek + 1) * 1000 > e0 && ek * 1000 < e1 && (nk + 1) * 1000 > n0 && nk * 1000 < n1;
+    });
+    let done = 0;
+    const want = res < 1.5 ? 1 : 2; // Übersicht 1 m oder 2 m
+    const out = await Promise.all(list.map(async (t) => {
+      try {
+        const tiff = await window.GeoTIFF.fromUrl(t.href);
+        const count = await tiff.getImageCount();
+        const img = await tiff.getImage(Math.min(want, count - 1));
+        const w = img.getWidth(), h = img.getHeight();
+        const ras = await img.readRasters({ samples: [0] });
+        done++;
+        if (onProgress) onProgress(done, list.length);
+        return { E0: t.ek * 1000, N1: (t.nk + 1) * 1000, res: 1000 / w, w, h, data: ras[0], year: new Date(t.year).getUTCFullYear() };
+      } catch (e) {
+        console.warn('DSM-Kachel fehlgeschlagen', t.href, e);
+        return null;
+      }
+    }));
+    this.tiles = out.filter(Boolean);
+    this.years = [...new Set(this.tiles.map((t) => t.year))].sort();
+    this.index = new Map(this.tiles.map((t) => [`${t.E0 / 1000}-${t.N1 / 1000 - 1}`, t]));
+    return this.tiles.length;
+  }
+
   // Höhe (m) an LV95-Koordinate, NaN wenn keine Daten.
   at(E, N) {
     const ek = Math.floor(E / 1000), nk = Math.floor(N / 1000);
-    for (const t of this.tiles) {
+    const cand = this.index ? [this.index.get(`${ek}-${nk}`)].filter(Boolean) : this.tiles;
+    for (const t of cand) {
       if (t.E0 !== ek * 1000 || t.N1 !== (nk + 1) * 1000) continue;
       const fx = (E - t.E0) / t.res - 0.5;
       const fy = (t.N1 - N) / t.res - 0.5;

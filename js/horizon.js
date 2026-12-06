@@ -50,12 +50,14 @@ export async function computeHorizon(lat, lon, opts = {}) {
   const status = opts.onStatus || (() => {});
   const bands = opts.bands || BANDS;
   const dMax = bands[bands.length - 1][1];
+  const minDist = opts.minDist ?? 0;
   const t0 = performance.now();
 
   status('Lade Gelände …');
   let tiles = 0, bytes = 0;
   for (const [a, b, z] of bands) {
-    const r = await terrain.prefetchRing(lat, lon, z, a, b, (d, n) => status(`Lade Gelände (Stufe ${z}): ${d}/${n}`));
+    if (b <= minDist) continue;
+    const r = await terrain.prefetchRing(lat, lon, z, Math.max(a, minDist), b, (d, n) => status(`Lade Gelände (Stufe ${z}): ${d}/${n}`));
     tiles += r.count; bytes += r.bytes;
   }
   await terrain.registerResolved();
@@ -72,8 +74,8 @@ export async function computeHorizon(lat, lon, opts = {}) {
   }
 
   status('Bestimme Bodenhöhe …');
-  let ground = NaN;
-  try { ground = await groundHeight(lat, lon); } catch (e) { console.warn(e); }
+  let ground = opts.ground ?? NaN;
+  if (Number.isNaN(ground)) { try { ground = await groundHeight(lat, lon); } catch (e) { console.warn(e); } }
   const groundSource = Number.isNaN(ground) ? 'Terrain-Dienst' : 'swissALTI3D';
   if (Number.isNaN(ground)) ground = terrain.heightAt(lat, lon, 16);
   const h0 = ground + eye;
@@ -98,7 +100,7 @@ export async function computeHorizon(lat, lon, opts = {}) {
     const sa = Math.sin(az * RAD), ca = Math.cos(az * RAD);
     // Gelände
     let best = -90, bestD = 0;
-    for (let d = 20; d < dMax;) {
+    for (let d = Math.max(20, minDist); d < dMax;) {
       const [la, lo] = d < 20000 ? [lat + (d * ca) / 111320, lon + (d * sa) / (111320 * Math.cos(lat * RAD))] : dest(lat, lon, az, d);
       const h = terrain.heightAt(la, lo, bandLevel(bands, d));
       if (!Number.isNaN(h)) {

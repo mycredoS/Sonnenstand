@@ -9,6 +9,8 @@ function el(name, attrs = {}, parent) {
   return e;
 }
 function clear(svg) { while (svg.firstChild) svg.removeChild(svg.firstChild); }
+// Zeichenbreite = tatsächliche Breite in CSS-Pixeln, damit Schrift auf dem Handy nicht schrumpft.
+function widthOf(svg) { return Math.max(300, Math.round((svg.parentElement && svg.parentElement.clientWidth) || 800)); }
 export function fmtHM(min) {
   const h = Math.floor(min / 60), m = Math.round(min % 60);
   return m === 60 ? `${h + 1}:00` : `${h}:${String(m).padStart(2, '0')}`;
@@ -39,7 +41,8 @@ export function drawPanorama(svg, hz, track, refs = [], opts = {}) {
   clear(svg);
   const showObst = opts.showObst !== false;
   const hzTot = showObst ? hz.total : hz.terrain;
-  const W = 800, H = 300, ml = 36, mr = 8, mt = 18, mb = 26;
+  const W = widthOf(svg), H = W < 600 ? 260 : 300, ml = 34, mr = 6, mt = 18, mb = 26;
+  const narrow = W < 600;
   svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
   // y-Achse: «Totale» = bis zum Höchststand am 21. Juni, «Zoom» = bis zum Höchststand des gewählten Tages
   let peak = 0;
@@ -64,6 +67,7 @@ export function drawPanorama(svg, hz, track, refs = [], opts = {}) {
     el('text', { x: ml - 4, y: y(e) + 4, class: 'lab', 'text-anchor': 'end' }, axes).textContent = e + '°';
   }
   for (const [az, t] of Object.entries(AZ_LABEL)) {
+    if (narrow && +az % 90 !== 0) continue;
     el('line', { x1: x(+az), x2: x(+az), y1: mt, y2: H - mb, class: 'grid' }, axes);
     el('text', { x: x(+az), y: H - 8, class: 'lab', 'text-anchor': 'middle' }, axes).textContent = t;
   }
@@ -107,6 +111,7 @@ export function drawPanorama(svg, hz, track, refs = [], opts = {}) {
     if (e < 0) continue;
     const vis2 = e > horizonAt(hzTot, track.az[i]);
     el('circle', { cx: x(track.az[i]), cy: y(e), r: 3.5, class: vis2 ? 'hour-dot' : 'hour-dot off' }, labels);
+    if (narrow && (i / perH) % 2) continue;
     el('text', { x: x(track.az[i]), y: y(e) - 7, class: 'lab hour-lab halo', 'text-anchor': 'middle' }, labels).textContent = (i / perH) + 'h';
   }
 
@@ -146,7 +151,8 @@ function drawPath(g, pts, cls, x, y) {
  */
 export function drawHistogram(svg, bins, binMin = 5) {
   clear(svg);
-  const W = 800, H = 220, ml = 36, mr = 8, mt = 10, mb = 26;
+  const W = widthOf(svg), H = W < 600 ? 190 : 220, ml = 34, mr = 6, mt = 10, mb = 26;
+  const narrow = W < 600;
   svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
   // sichtbarer Zeitbereich: erste bis letzte Klasse mit Tageslicht, ±1 h
   let first = bins.findIndex((b) => b.sun + b.terrain + b.obst > 0);
@@ -164,6 +170,7 @@ export function drawHistogram(svg, bins, binMin = 5) {
   }
   el('text', { x: 4, y: mt + 4, class: 'lab' }, g).textContent = 'min';
   for (let h = h0; h <= h1; h++) {
+    if (narrow && h % 2) continue;
     const xx = ml + (h * perH - i0) * bw;
     el('text', { x: xx, y: H - 8, class: 'lab', 'text-anchor': 'middle' }, g).textContent = h + 'h';
   }
@@ -202,7 +209,8 @@ export function drawHistogram(svg, bins, binMin = 5) {
  */
 export function drawYear(svg, days, selIndex, onPick) {
   clear(svg);
-  const W = 800, H = 200, ml = 36, mr = 8, mt = 10, mb = 26;
+  const W = widthOf(svg), H = W < 600 ? 180 : 200, ml = 34, mr = 6, mt = 10, mb = 26;
+  const narrow = W < 600;
   svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
   const maxH = Math.ceil(Math.max(...days.map((d) => d.astro)) / 60 / 2) * 2;
   const x = (i) => ml + (i / (days.length - 1)) * (W - ml - mr);
@@ -216,7 +224,7 @@ export function drawYear(svg, days, selIndex, onPick) {
   days.forEach((d, i) => {
     if (d.date.getUTCDate() === 1) {
       el('line', { x1: x(i), x2: x(i), y1: mt, y2: H - mb, class: 'grid' }, g);
-      el('text', { x: x(i) + 2, y: H - 8, class: 'lab' }, g).textContent = MON[d.date.getUTCMonth()];
+      el('text', { x: x(i) + 2, y: H - 8, class: 'lab' }, g).textContent = narrow ? MON[d.date.getUTCMonth()][0] : MON[d.date.getUTCMonth()];
     }
   });
   let area = `M${x(0)},${y(0)}`;

@@ -33,7 +33,7 @@ a { color: var(--accent); }
 #day { width: 100%; margin: 12px 0 0; height: 28px; accent-color: var(--sun); }
 .months { position: relative; height: 22px; margin: 0 10px 4px; font-size: 11px; color: var(--text2); }
 .months span { position: absolute; top: 0; padding-top: 5px; border-left: 1px solid var(--text2); padding-left: 2px; cursor: pointer; white-space: nowrap; line-height: 1; }
-@media (max-width: 480px) { .months { font-size: 9.5px; } }
+@media (max-width: 480px) { .months { font-size: 10.5px; } .legend { font-size: .85rem; } .tip { font-size: .85rem; } }
 .toolbar { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 10px 0 2px; }
 .segwrap { display: flex; align-items: center; gap: 8px; font-size: .88rem; }
 .seglab { color: var(--text2); }
@@ -63,7 +63,7 @@ a { color: var(--accent); }
 .chart svg { width: 100%; height: auto; display: block; touch-action: pan-y; }
 .grid { stroke: var(--line); stroke-width: 1; }
 .axis0 { stroke: var(--text2); stroke-width: 1; }
-.lab { font-size: 11px; fill: var(--text2); }
+.lab { font-size: 12px; fill: var(--text2); }
 .lab-strong { fill: var(--text); font-weight: 600; }
 .area-terrain { fill: var(--terrain); stroke: none; }
 .area-obst { fill: var(--obst); stroke: none; }
@@ -73,7 +73,7 @@ a { color: var(--accent); }
 .ref-lab { fill: var(--ref); }
 .hour-dot { fill: var(--sun); stroke: var(--surface); stroke-width: 2; }
 .hour-dot.off { fill: var(--blocked); }
-.hour-lab { font-size: 10px; }
+.hour-lab { font-size: 11px; }
 .halo { paint-order: stroke; stroke: var(--surface); stroke-width: 3px; stroke-linejoin: round; }
 .bar-sun { fill: var(--sun); } .bar-terrain { fill: var(--terrain); } .bar-obst { fill: var(--obst); }
 .year-eff { fill: var(--sun); opacity: .85; }
