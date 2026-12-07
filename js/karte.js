@@ -1,12 +1,12 @@
 // Funktion 2: Sonne/Schatten auf der Karte für einen Tag, mit Zeitregler und Tagesablauf.
-import * as terrain from './terrain.js?v=202612071212';
-import { Dsm } from './dsm.js?v=202612071212';
-import { wgs84ToLv95, lv95ToWgs84 } from './lv95.js?v=202612071212';
-import { sunPosition, refraction, zurichOffsetMinutes, dayTrack } from './sun.js?v=202612071212';
-import { computeHorizon, horizonAt, BANDS } from './horizon.js?v=202612071212';
-import { mapMessage, mapHint, locateButton } from './ui.js?v=202612071212';
+import * as terrain from './terrain.js?v=202612071214';
+import { Dsm } from './dsm.js?v=202612071214';
+import { wgs84ToLv95, lv95ToWgs84 } from './lv95.js?v=202612071214';
+import { sunPosition, refraction, zurichOffsetMinutes, dayTrack } from './sun.js?v=202612071214';
+import { computeHorizon, horizonAt, BANDS } from './horizon.js?v=202612071214';
+import { mapMessage, mapHint, locateButton } from './ui.js?v=202612071214';
 import { createFog } from './fog.js?v=x';
-import { ShadowRenderer } from './shadowgl.js?v=202612071212';
+import { ShadowRenderer } from './shadowgl.js?v=202612071214';
 
 const $ = (id) => document.getElementById(id);
 const RAD = Math.PI / 180;
@@ -540,5 +540,6 @@ function updateHash() {
   const ml = parseFloat(params.get('mlat')), mo = parseFloat(params.get('mlon'));
   if (Number.isFinite(ml) && Number.isFinite(mo)) setMarker(ml, mo, false);
   loadRegion();
+  if (document.body.dataset.fog === 'on') { fogOn = true; updateFog(); }
 })();
 locateButton($('locate'), (lat, lon) => { map.setView([lat, lon], 16); setMarker(lat, lon, false); }, (t) => { $('status').textContent = t; });

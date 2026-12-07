@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sonnenstand – Hochnebel</title>
+<meta name="description" content="Sonne und Schatten auf der Landeskarte für jeden Tag und jede Uhrzeit, berechnet aus swisstopo-Höhenmodellen.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://wmts.geo.admin.ch; connect-src https://3d.geo.admin.ch https://data.geo.admin.ch https://api3.geo.admin.ch; worker-src 'self' blob:; base-uri 'none'; form-action 'none'">
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css?v=202612071214">
+<link rel="stylesheet" href="css/style.css?v=202612071214">
+</head>
+<body class="page-karte page-nebel" data-fog="on">
+<header id="top">
+  <h1>Sonnenstand</h1>
+  <nav class="tabs"><a href="index.html" id="navPunkt"><span class="tl">Sonne an einem </span>Punkt</a><a href="karte.html">Schatten<span class="tl">karte</span></a><a href="nebel.html" aria-current="page">Hochnebel</a><a href="info.html" class="tab-info">Info</a></nav>
+</header>
+<main>
+  <section class="mapwrap">
+    <div class="searchbox">
+      <div class="searchrow"><input id="search" type="search" placeholder="Adresse oder Ort suchen …" autocomplete="off" aria-label="Adresse suchen"><button id="locate" type="button" class="locate" title="Mein Standort" aria-label="Mein Standort">◎ <span>Mein Standort</span></button></div>
+      <ul id="results" class="results"></ul>
+    </div>
+    <div class="mapbox">
+      <div id="map" class="map-tall" aria-label="Schattenkarte"></div>
+      <div class="timebar">
+        <div class="timerow">
+          <span id="clock" class="clock">12:00</span>
+          <button id="play" type="button" class="play">▶ Tag abspielen</button>
+          <span id="sunWhere" class="small where"></span>
+        </div>
+        <div class="timetrack"><div id="timeGrad" class="timegrad"></div><input id="time" type="range" min="0" max="1439" step="1" value="720" aria-label="Uhrzeit"></div>
+        <div class="hours" aria-hidden="true"><span style="left:0%">0h</span><span style="left:25%">6h</span><span style="left:50%">12h</span><span style="left:75%">18h</span><span style="left:100%">24h</span></div>
+      </div>
+    </div>
+    <p class="coords"><span id="status" class="status" role="status"></span></p>
+  </section>
+
+  <section class="controls">
+    <div class="daterow">
+      <button id="prevDay" type="button" aria-label="Vorheriger Tag">‹</button>
+      <input id="date" type="date" aria-label="Datum">
+      <button id="nextDay" type="button" aria-label="Nächster Tag">›</button>
+      <span id="dateLabel" class="datelabel"></span>
+    </div>
+    <input id="day" type="range" min="0" max="364" step="1" aria-label="Tag im Jahr">
+    <div id="months" class="months" aria-hidden="true"></div>
+
+    <div class="toolbar">
+      <div class="segwrap"><span class="seglab">Bäume/Gebäude</span>
+        <div id="tObst" class="seg" role="group" aria-label="Bäume und Gebäude"><button type="button" data-v="on" aria-pressed="true">Ein</button><button type="button" data-v="off" aria-pressed="false">Aus</button></div></div>
+      <div class="segwrap"><span class="seglab">Hochnebel</span>
+        <div id="tFog" class="seg" role="group" aria-label="Hochnebel"><button type="button" data-v="on" aria-pressed="true">Ein</button><button type="button" data-v="off" aria-pressed="false">Aus</button></div></div>
+    </div>
+    <p id="fogNote" class="small fognote" hidden></p>
+    <div class="legend"><span class="sw sw-sunmap"></span>Sonne <span class="sw sw-shadow"></span>Schatten <span class="sw sw-night"></span>Nacht <span class="fog-leg" hidden><span class="sw sw-fog"></span>Hochnebel</span> · Tippe auf die Karte, um den Sonnenverlauf an einem Punkt zu sehen.</div>
+    <p class="small meta"><span id="sunInfo"></span> · <span id="meta"></span></p>
+  </section>
+
+  </main>
+<footer>
+  Daten © <a href="https://www.swisstopo.admin.ch/" target="_blank" rel="noopener">swisstopo</a> ·
+  Karte: <a href="https://leafletjs.com/" target="_blank" rel="noopener">Leaflet</a> ·
+  <a href="https://github.com/mycredoS/Sonnenstand" target="_blank" rel="noopener">Quellcode</a>
+</footer>
+<script src="js/header.js?v=202612071214"></script>
+<script src="vendor/leaflet/leaflet.js?v=202612071214"></script>
+<script src="vendor/geotiff/geotiff.js?v=202612071214"></script>
+<script type="module" src="js/karte.js?v=202612071214"></script>
+</body>
+</html>
