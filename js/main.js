@@ -1,8 +1,8 @@
-import { computeHorizon, horizonAt } from './horizon.js?v=202612071449';
-import { dayTrack } from './sun.js?v=202612071449';
-import { mapMessage, locateButton } from './ui.js?v=202612071449';
-import { wgs84ToLv95 } from './lv95.js?v=202612071449';
-import { drawPanorama, drawYear, fmtHM } from './charts.js?v=202612071449';
+import { computeHorizon, horizonAt } from './horizon.js?v=202612071646';
+import { dayTrack } from './sun.js?v=202612071646';
+import { mapMessage, locateButton } from './ui.js?v=202612071646';
+import { wgs84ToLv95 } from './lv95.js?v=202612071646';
+import { drawPanorama, drawYear, fmtHM } from './charts.js?v=202612071646';
 
 const $ = (id) => document.getElementById(id);
 const state = { lat: null, lon: null, hz: null, date: null, year: null, yearDays: {}, showObst: true, zoom: false };

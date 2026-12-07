@@ -7,8 +7,8 @@
 //  - Station «mit Sonne»: in der letzten Stunde mind. 20 min Sonnenschein; «ohne Sonne»: 0 min,
 //    obwohl die Sonne dort mind. 5° hoch steht.
 //  - Nur Stationen der Alpennordseite (Polygon unten, grob von Hand gezogen).
-import { sunPosition } from './sun.js?v=202612071449';
-import { prefetchBox, heightAt } from './terrain.js?v=202612071449';
+import { sunPosition } from './sun.js?v=202612071646';
+import { prefetchBox, heightAt } from './terrain.js?v=202612071646';
 
 const BASE = 'https://data.geo.admin.ch/ch.meteoschweiz.ogd-smn/';
 
@@ -134,15 +134,40 @@ export function createFog(map, { onProgress } = {}) {
   let fogTop = 0;
   const tiles = new Map();
   const N = 128;
+  // Darstellungsvarianten (Vorschau per URL-Parameter ?nebel=1|2|3, sonst 0 = bisher)
+  //  0: weissgrau, fast deckend
+  //  1: milchweiss, kaum transparent, mit kräftiger dunkler Linie an der Nebelobergrenze
+  //  2: türkis, halbtransparent, mit dunkler Türkis-Linie an der Obergrenze
+  //  3: Schraffur (diagonale graue Linien auf hellem Grund) mit Linie an der Obergrenze
+  const V = Math.max(0, Math.min(3, parseInt(new URLSearchParams(location.search).get('nebel'), 10) || 0));
+  const STYLE = [
+    { fill: [236, 238, 242, 235], edge: null, hatch: null, sw: 'background:#eceef2;border:1px solid #8f969f' },
+    { fill: [250, 250, 250, 245], edge: [40, 52, 72, 255], hatch: null, sw: 'background:#fafafa;border:2px solid #283448' },
+    { fill: [40, 178, 190, 150], edge: [0, 100, 112, 255], hatch: null, sw: 'background:rgba(40,178,190,.6);border:2px solid #006470' },
+    { fill: [245, 246, 248, 200], edge: [60, 66, 78, 255], hatch: [95, 102, 115, 230], sw: 'background:repeating-linear-gradient(135deg,#5f6673 0 2px,#f5f6f8 2px 6px);border:2px solid #3c424e' },
+  ][V];
+  for (const el of document.querySelectorAll('.sw-fog')) el.style.cssText = STYLE.sw;
   function paint(t) {
     const ctx = t.canvas.getContext('2d');
     const img = ctx.createImageData(N, N);
     const d = img.data;
-    for (let i = 0; i < N * N; i++) {
-      const h = t.h[i];
-      if (!fogTop || !t.reg[i] || !(h < fogTop)) { d[i * 4 + 3] = 0; continue; }
-      const a = Math.min(1, (fogTop - h) / 40); // weicher Rand in den obersten 40 m
-      d[i * 4] = 236; d[i * 4 + 1] = 238; d[i * 4 + 2] = 242; d[i * 4 + 3] = Math.round(235 * a);
+    const fogAt = (i, j) => { const k = j * N + i; return t.reg[k] && t.h[k] < fogTop; };
+    for (let j = 0; j < N; j++) {
+      for (let i = 0; i < N; i++) {
+        const k = j * N + i, o = k * 4;
+        if (!fogTop || !fogAt(i, j)) { d[o + 3] = 0; continue; }
+        let c = STYLE.fill;
+        let a = c[3];
+        if (V === 0) a = Math.round(a * Math.min(1, (fogTop - t.h[k]) / 40)); // weicher Rand
+        if (STYLE.edge) {
+          // Rand: ein Nachbar (innerhalb der Kachel) ist nicht im Nebel
+          let edge = false; // Linie ca. 4 px breit
+          for (let r = 1; r <= 2 && !edge; r++) edge = (i >= r && !fogAt(i - r, j)) || (i < N - r && !fogAt(i + r, j)) || (j >= r && !fogAt(i, j - r)) || (j < N - r && !fogAt(i, j + r));
+          if (edge) { c = STYLE.edge; a = c[3]; }
+        }
+        if (STYLE.hatch && c === STYLE.fill && ((t.gx + i + t.gy + j) % 6) < 1) { c = STYLE.hatch; a = c[3]; }
+        d[o] = c[0]; d[o + 1] = c[1]; d[o + 2] = c[2]; d[o + 3] = a;
+      }
     }
     ctx.putImageData(img, 0, 0);
   }
@@ -164,7 +189,7 @@ export function createFog(map, { onProgress } = {}) {
             reg[j * N + i] = inRegion(ll.lat, ll.lng) ? 1 : 0;
           }
         }
-        const t = { canvas, h, reg };
+        const t = { canvas, h, reg, gx: coords.x * N, gy: coords.y * N };
         tiles.set(key, t);
         paint(t);
         done(null, canvas);
