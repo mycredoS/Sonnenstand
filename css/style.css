@@ -158,10 +158,12 @@ body.busy .shadow-canvas { opacity: .6; }
 .fogbtns { display: flex; gap: 8px; margin: 6px 0 10px; }
 .fogbtns .locate { padding: 8px 12px; }
 .fogbtns .locate[hidden] { display: none; }
-.sw-fog { background: #eef1f5; border: 1px solid #9aa3ad; }
+.sw-fog { background: #eceef2; border: 1px solid #8f969f; }
+.fognote { margin: 6px 0 8px; padding: 8px 10px; border-left: 3px solid #8f969f; background: var(--surface); border-radius: 4px; }
 .dot { display: inline-block; width: 11px; height: 11px; border-radius: 50%; margin-right: 4px; vertical-align: middle; border: 1.5px solid; }
 .dot-sun { background: #f5c400; border-color: #8a6d00; } .dot-grey { background: #8a8f98; border-color: #3d4148; }
 .dot-mixed { background: #d9cf9a; border-color: #6b6440; } .dot-na { background: #fff; border-color: #8a8f98; }
 @media (max-width: 480px) { .tabs .tl { display: none; } .tabs a { padding: 8px 9px; white-space: nowrap; } }
 .page-nebel .legend > span { white-space: nowrap; }
 .fogbtns .locate { font-size: .9rem; }
+@media (max-width: 480px) { .page-karte .toolbar { flex-wrap: nowrap; gap: 8px 10px; } .page-karte .segwrap { gap: 5px; } .page-karte .seg button { padding: 6px 8px; } .page-karte .seglab { font-size: .84rem; } }

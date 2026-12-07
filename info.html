@@ -6,12 +6,12 @@
 <title>Sonnenstand – Info</title>
 <meta name="description" content="Wie Sonnenstand rechnet: Datenquellen, Methode und Grenzen.">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://wmts.geo.admin.ch; connect-src https://3d.geo.admin.ch https://data.geo.admin.ch https://api3.geo.admin.ch; worker-src 'self' blob:; base-uri 'none'; form-action 'none'">
-<link rel="stylesheet" href="css/style.css?v=202612071151">
+<link rel="stylesheet" href="css/style.css?v=202612071212">
 </head>
 <body>
 <header id="top">
   <h1>Sonnenstand</h1>
-  <nav class="tabs"><a href="index.html"><span class="tl">Sonne an einem </span>Punkt</a><a href="karte.html">Schatten<span class="tl">karte</span></a><a href="nebel.html">Hochnebel</a><a href="info.html" class="tab-info" aria-current="page">Info</a></nav>
+  <nav class="tabs"><a href="index.html"><span class="tl">Sonne an einem </span>Punkt</a><a href="karte.html">Schatten<span class="tl">karte</span></a><a href="info.html" class="tab-info" aria-current="page">Info</a></nav>
 </header>
 <main class="info">
   <h2>Was die Seite zeigt</h2>
@@ -32,12 +32,12 @@
     <li>«Tag abspielen» zeigt 3:00 bis 24:00 in 12 Sekunden.</li>
     <li>Sonnenstand am Kartenmittelpunkt, scheinbare Höhe inkl. Refraktion, Zeiten in Schweizer Ortszeit. Kein Wetter. Prototyp: Werte sind Näherungen.</li>
   </ul>
-  <h2 id="nebel">Hochnebel</h2>
+  <h2 id="nebel">Hochnebel (Schalter in der Schattenkarte)</h2>
   <ul>
     <li>Messdaten: 10-Minuten-Werte der automatischen Stationen von MeteoSchweiz (SwissMetNet), Open Data, Sammlung <a href="https://data.geo.admin.ch/browser/index.html#/collections/ch.meteoschweiz.ogd-smn" target="_blank" rel="noopener">ch.meteoschweiz.ogd-smn</a> (<a href="https://opendatadocs.meteoswiss.ch/a-data-groundbased/a1-automatic-weather-stations" target="_blank" rel="noopener">Dokumentation</a>). Quelle: MeteoSchweiz. Geladen wird nur der laufende Tag; die Daten werden alle 10 Minuten aktualisiert.</li>
     <li>MeteoSchweiz stellt die Nebelobergrenze nicht als freien Datensatz bereit. Die Seite schätzt sie selbst: Eine Station gilt als «mit Sonne», wenn sie in der letzten Stunde mindestens 20 Minuten Sonnenschein gemessen hat, und als «ohne Sonne» bei 0 Minuten. Gesucht wird die Höhe, die unten «ohne Sonne» und oben «mit Sonne» am besten trennt.</li>
     <li>Annahmen: «Ohne Sonne» kann auch andere Bewölkung oder einen Berg im Weg bedeuten. Verwendet werden nur Stationen der Alpennordseite (Jura, Mittelland, Voralpen; Grenze grob von Hand gezogen). Die Schätzung braucht genügend hohe Sonne und ist deshalb nur tagsüber möglich.</li>
-    <li>Nebelfläche auf der Karte: alles Gelände dieses Gebiets unter der Obergrenze (Gelände aus dem swisstopo Terrain-Dienst). In Wirklichkeit ist die Obergrenze nicht überall gleich hoch, und nicht jedes Tal ist gefüllt.</li>
+    <li>Nur für das heutige Datum. Nebelfläche auf der Karte (weissgrau): alles Gelände dieses Gebiets unter der Obergrenze (Gelände aus dem swisstopo Terrain-Dienst). In Wirklichkeit ist die Obergrenze nicht überall gleich hoch, und nicht jedes Tal ist gefüllt.</li>
   </ul>
   <h2>Daten und Software</h2>
   <ul>
@@ -48,6 +48,6 @@
   </ul>
 </main>
 <footer>Daten © <a href="https://www.swisstopo.admin.ch/" target="_blank" rel="noopener">swisstopo</a></footer>
-<script src="js/header.js?v=202612071151"></script>
+<script src="js/header.js?v=202612071212"></script>
 </body>
 </html>

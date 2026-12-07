@@ -1,11 +1,12 @@
 // Funktion 2: Sonne/Schatten auf der Karte für einen Tag, mit Zeitregler und Tagesablauf.
-import * as terrain from './terrain.js?v=202612071151';
-import { Dsm } from './dsm.js?v=202612071151';
-import { wgs84ToLv95, lv95ToWgs84 } from './lv95.js?v=202612071151';
-import { sunPosition, refraction, zurichOffsetMinutes, dayTrack } from './sun.js?v=202612071151';
-import { computeHorizon, horizonAt, BANDS } from './horizon.js?v=202612071151';
-import { mapMessage, mapHint, locateButton } from './ui.js?v=202612071151';
-import { ShadowRenderer } from './shadowgl.js?v=202612071151';
+import * as terrain from './terrain.js?v=202612071212';
+import { Dsm } from './dsm.js?v=202612071212';
+import { wgs84ToLv95, lv95ToWgs84 } from './lv95.js?v=202612071212';
+import { sunPosition, refraction, zurichOffsetMinutes, dayTrack } from './sun.js?v=202612071212';
+import { computeHorizon, horizonAt, BANDS } from './horizon.js?v=202612071212';
+import { mapMessage, mapHint, locateButton } from './ui.js?v=202612071212';
+import { createFog } from './fog.js?v=x';
+import { ShadowRenderer } from './shadowgl.js?v=202612071212';
 
 const $ = (id) => document.getElementById(id);
 const RAD = Math.PI / 180;
@@ -32,6 +33,7 @@ canvas.className = 'shadow-canvas';
 map.getContainer().appendChild(canvas);
 const mapBox = document.querySelector('.mapbox');
 const mapMsg = mapMessage(mapBox);
+let fogOn = false, fogIsToday = null;
 const hint = mapHint(mapBox, () => map.zoomIn(1));
 let renderer = null;
 try { renderer = new ShadowRenderer(canvas); } catch (e) { $('status').textContent = 'Fehler: ' + e.message; }
@@ -383,6 +385,7 @@ function setDate(d, fromSlider = false, fast = false) {
   $('dateLabel').textContent = d.toLocaleDateString('de-CH', { timeZone: 'UTC', weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' });
   updateHash();
   if (fast) drawFast(); else draw();
+  if (fogOn && (d.toISOString().slice(0, 10) === todayZh()) !== fogIsToday) updateFog();
   clearTimeout(gradT); gradT = setTimeout(updateTimeGradient, fast ? 150 : 0);
 }
 let gradT = null;
@@ -445,6 +448,38 @@ btns.forEach((bt) => bt.addEventListener('click', () => {
   state.showObst = bt.dataset.v === 'on';
   state.region = null;
   loadRegion();
+}));
+
+// ---------- Umschalter Hochnebel (MeteoSchweiz-Stationen, nur heute) ----------
+const fog = createFog(map, { onProgress: (d, n) => mapMsg.show(`Lade Messungen von MeteoSchweiz: ${d}/${n}`) });
+const todayZh = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Zurich' });
+async function updateFog() {
+  const note = $('fogNote');
+  document.querySelector('.fog-leg').hidden = !fogOn;
+  if (!fogOn) { fog.disable(); note.hidden = true; return; }
+  note.hidden = false;
+  fogIsToday = !!state.date && state.date.toISOString().slice(0, 10) === todayZh();
+  if (state.date && state.date.toISOString().slice(0, 10) !== todayZh()) {
+    fog.disable();
+    note.textContent = 'Hochnebel gibt es nur für heute: Er stammt aus den aktuellen Messungen von MeteoSchweiz. Wähle das heutige Datum.';
+    return;
+  }
+  note.textContent = 'Lade Messungen von MeteoSchweiz …';
+  try {
+    const r = await fog.enable();
+    mapMsg.hide();
+    if (!fogOn) { fog.disable(); return; }
+    note.innerHTML = r.html + ' <a href="info.html#nebel">Wie geschätzt wird</a>';
+  } catch (e) {
+    mapMsg.hide();
+    note.textContent = 'Die Messdaten von MeteoSchweiz konnten nicht geladen werden (' + e.message + ').';
+  }
+}
+const fogBtns = [...document.querySelectorAll('#tFog button')];
+fogBtns.forEach((bt) => bt.addEventListener('click', () => {
+  fogBtns.forEach((x) => x.setAttribute('aria-pressed', String(x === bt)));
+  fogOn = bt.dataset.v === 'on';
+  updateFog();
 }));
 
 // ---------- Adresssuche ----------
