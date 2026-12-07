@@ -1,12 +1,12 @@
 // Funktion 2: Sonne/Schatten auf der Karte für einen Tag, mit Zeitregler und Tagesablauf.
-import * as terrain from './terrain.js?v=202612071244';
-import { Dsm } from './dsm.js?v=202612071244';
-import { wgs84ToLv95, lv95ToWgs84 } from './lv95.js?v=202612071244';
-import { sunPosition, refraction, zurichOffsetMinutes, dayTrack } from './sun.js?v=202612071244';
-import { computeHorizon, horizonAt, BANDS } from './horizon.js?v=202612071244';
-import { mapMessage, mapHint, locateButton } from './ui.js?v=202612071244';
+import * as terrain from './terrain.js?v=202612071246';
+import { Dsm } from './dsm.js?v=202612071246';
+import { wgs84ToLv95, lv95ToWgs84 } from './lv95.js?v=202612071246';
+import { sunPosition, refraction, zurichOffsetMinutes, dayTrack } from './sun.js?v=202612071246';
+import { computeHorizon, horizonAt, BANDS } from './horizon.js?v=202612071246';
+import { mapMessage, mapHint, locateButton } from './ui.js?v=202612071246';
 import { createFog } from './fog.js?v=x';
-import { ShadowRenderer } from './shadowgl.js?v=202612071244';
+import { ShadowRenderer } from './shadowgl.js?v=202612071246';
 
 const $ = (id) => document.getElementById(id);
 const RAD = Math.PI / 180;
@@ -189,11 +189,12 @@ function updateTimeGradient() {
   const stops = [];
   let prev = null, sunMin = 0, first = null, last = null;
   const step = 5;
-  for (let m = 0; m <= 1440; m += step) {
+  const T0 = 180; // Zeitregler beginnt um 3:00
+  for (let m = T0; m <= 1440; m += step) {
     const v = m < 1440 ? sunAtPoint(R, ll.lat, ll.lng, new Date(base + (m + step / 2) * 60000)) : prev;
     if (v === 2) { sunMin += step; if (first === null) first = m; last = m + step; }
     if (v !== prev) {
-      const pct = (m / 1440) * 100;
+      const pct = ((m - T0) / (1440 - T0)) * 100;
       if (prev !== null) stops.push(`${COL[prev]} ${pct.toFixed(2)}%`);
       stops.push(`${COL[v]} ${pct.toFixed(2)}%`);
       prev = v;
@@ -549,7 +550,7 @@ function updateHash() {
   let d = new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()));
   if (/^\d{4}-\d{2}-\d{2}$/.test(params.get('d') || '')) d = new Date(params.get('d') + 'T00:00:00Z');
   const t = parseInt(params.get('t'), 10);
-  if (Number.isFinite(t)) state.minute = Math.max(0, Math.min(1439, t));
+  if (Number.isFinite(t)) state.minute = Math.max(180, Math.min(1439, t));
   timeSlider.value = state.minute;
   const lat = parseFloat(params.get('lat')), lon = parseFloat(params.get('lon')), z = parseFloat(params.get('z'));
   if (Number.isFinite(lat) && Number.isFinite(lon)) map.setView([lat, lon], Number.isFinite(z) ? z : 14);
