@@ -2,9 +2,9 @@
 // und – im Nahbereich – von Oberfläche (Bäume, Gebäude; swissSURFACE3D Raster).
 // Erdkrümmung und Refraktion (Koeffizient k = 0,13, Standardannahme) sind berücksichtigt.
 
-import * as terrain from './terrain.js?v=202612071214';
-import { Dsm, groundHeight } from './dsm.js?v=202612071214';
-import { wgs84ToLv95 } from './lv95.js?v=202612071214';
+import * as terrain from './terrain.js?v=202612071233';
+import { Dsm, groundHeight } from './dsm.js?v=202612071233';
+import { wgs84ToLv95 } from './lv95.js?v=202612071233';
 
 const R = 6371000;
 const K = 0.13;

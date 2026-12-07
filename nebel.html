@@ -6,10 +6,10 @@
 <title>Sonnenstand – Hochnebel</title>
 <meta name="description" content="Sonne und Schatten auf der Landeskarte für jeden Tag und jede Uhrzeit, berechnet aus swisstopo-Höhenmodellen.">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://wmts.geo.admin.ch; connect-src https://3d.geo.admin.ch https://data.geo.admin.ch https://api3.geo.admin.ch; worker-src 'self' blob:; base-uri 'none'; form-action 'none'">
-<link rel="stylesheet" href="vendor/leaflet/leaflet.css?v=202612071214">
-<link rel="stylesheet" href="css/style.css?v=202612071214">
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css?v=202612071233">
+<link rel="stylesheet" href="css/style.css?v=202612071233">
 </head>
-<body class="page-karte page-nebel" data-fog="on">
+<body class="page-karte page-nebel" data-fog="on" data-shadow="off">
 <header id="top">
   <h1>Sonnenstand</h1>
   <nav class="tabs"><a href="index.html" id="navPunkt"><span class="tl">Sonne an einem </span>Punkt</a><a href="karte.html">Schatten<span class="tl">karte</span></a><a href="nebel.html" aria-current="page">Hochnebel</a><a href="info.html" class="tab-info">Info</a></nav>
@@ -50,9 +50,11 @@
         <div id="tObst" class="seg" role="group" aria-label="Bäume und Gebäude"><button type="button" data-v="on" aria-pressed="true">Ein</button><button type="button" data-v="off" aria-pressed="false">Aus</button></div></div>
       <div class="segwrap"><span class="seglab">Hochnebel</span>
         <div id="tFog" class="seg" role="group" aria-label="Hochnebel"><button type="button" data-v="on" aria-pressed="true">Ein</button><button type="button" data-v="off" aria-pressed="false">Aus</button></div></div>
+      <div class="segwrap"><span class="seglab">Schatten</span>
+        <div id="tShadow" class="seg" role="group" aria-label="Schattenanalyse"><button type="button" data-v="on" aria-pressed="false">Ein</button><button type="button" data-v="off" aria-pressed="true">Aus</button></div></div>
     </div>
     <p id="fogNote" class="small fognote" hidden></p>
-    <div class="legend"><span class="sw sw-sunmap"></span>Sonne <span class="sw sw-shadow"></span>Schatten <span class="sw sw-night"></span>Nacht <span class="fog-leg" hidden><span class="sw sw-fog"></span>Hochnebel</span> · Tippe auf die Karte, um den Sonnenverlauf an einem Punkt zu sehen.</div>
+    <div class="legend"><span class="shadow-leg" hidden><span class="sw sw-sunmap"></span>Sonne <span class="sw sw-shadow"></span>Schatten <span class="sw sw-night"></span>Nacht</span> <span class="fog-leg" hidden><span class="sw sw-fog"></span>Hochnebel</span> · Tippe auf die Karte, um den Sonnenverlauf an einem Punkt zu sehen.</div>
     <p class="small meta"><span id="sunInfo"></span> · <span id="meta"></span></p>
   </section>
 
@@ -62,9 +64,9 @@
   Karte: <a href="https://leafletjs.com/" target="_blank" rel="noopener">Leaflet</a> ·
   <a href="https://github.com/mycredoS/Sonnenstand" target="_blank" rel="noopener">Quellcode</a>
 </footer>
-<script src="js/header.js?v=202612071214"></script>
-<script src="vendor/leaflet/leaflet.js?v=202612071214"></script>
-<script src="vendor/geotiff/geotiff.js?v=202612071214"></script>
-<script type="module" src="js/karte.js?v=202612071214"></script>
+<script src="js/header.js?v=202612071233"></script>
+<script src="vendor/leaflet/leaflet.js?v=202612071233"></script>
+<script src="vendor/geotiff/geotiff.js?v=202612071233"></script>
+<script type="module" src="js/karte.js?v=202612071233"></script>
 </body>
 </html>

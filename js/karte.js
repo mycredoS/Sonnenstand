@@ -1,12 +1,12 @@
 // Funktion 2: Sonne/Schatten auf der Karte für einen Tag, mit Zeitregler und Tagesablauf.
-import * as terrain from './terrain.js?v=202612071214';
-import { Dsm } from './dsm.js?v=202612071214';
-import { wgs84ToLv95, lv95ToWgs84 } from './lv95.js?v=202612071214';
-import { sunPosition, refraction, zurichOffsetMinutes, dayTrack } from './sun.js?v=202612071214';
-import { computeHorizon, horizonAt, BANDS } from './horizon.js?v=202612071214';
-import { mapMessage, mapHint, locateButton } from './ui.js?v=202612071214';
+import * as terrain from './terrain.js?v=202612071233';
+import { Dsm } from './dsm.js?v=202612071233';
+import { wgs84ToLv95, lv95ToWgs84 } from './lv95.js?v=202612071233';
+import { sunPosition, refraction, zurichOffsetMinutes, dayTrack } from './sun.js?v=202612071233';
+import { computeHorizon, horizonAt, BANDS } from './horizon.js?v=202612071233';
+import { mapMessage, mapHint, locateButton } from './ui.js?v=202612071233';
 import { createFog } from './fog.js?v=x';
-import { ShadowRenderer } from './shadowgl.js?v=202612071214';
+import { ShadowRenderer } from './shadowgl.js?v=202612071233';
 
 const $ = (id) => document.getElementById(id);
 const RAD = Math.PI / 180;
@@ -34,6 +34,7 @@ map.getContainer().appendChild(canvas);
 const mapBox = document.querySelector('.mapbox');
 const mapMsg = mapMessage(mapBox);
 let fogOn = false, fogIsToday = null;
+let shadowOn = document.body.dataset.shadow !== 'off';
 const hint = mapHint(mapBox, () => map.zoomIn(1));
 let renderer = null;
 try { renderer = new ShadowRenderer(canvas); } catch (e) { $('status').textContent = 'Fehler: ' + e.message; }
@@ -210,6 +211,7 @@ function updateTimeGradient() {
 let loadId = 0;
 async function loadRegion() {
   if (!renderer) return;
+  if (!shadowOn) { hint.hide(); return; }
   if (map.getZoom() < 11) {
     hint.show('Für die Schattenkarte näher heranzoomen (+)');
     return;
@@ -449,6 +451,21 @@ btns.forEach((bt) => bt.addEventListener('click', () => {
   state.region = null;
   loadRegion();
 }));
+
+// ---------- Umschalter Schattenanalyse (nur im Tab Hochnebel) ----------
+function applyShadow() {
+  canvas.style.display = shadowOn ? '' : 'none';
+  document.querySelector('.timebar').hidden = !shadowOn;
+  for (const el of document.querySelectorAll('.shadow-leg')) el.hidden = !shadowOn;
+  if (shadowOn) { state.region = null; loadRegion(); } else { if (renderer) renderer.clear(); hint.hide(); }
+}
+const shBtns = [...document.querySelectorAll('#tShadow button')];
+shBtns.forEach((bt) => bt.addEventListener('click', () => {
+  shBtns.forEach((x) => x.setAttribute('aria-pressed', String(x === bt)));
+  shadowOn = bt.dataset.v === 'on';
+  applyShadow();
+}));
+if (!shadowOn) applyShadow();
 
 // ---------- Umschalter Hochnebel (MeteoSchweiz-Stationen, nur heute) ----------
 const fog = createFog(map, { onProgress: (d, n) => mapMsg.show(`Lade Messungen von MeteoSchweiz: ${d}/${n}`) });

@@ -167,3 +167,4 @@ body.busy .shadow-canvas { opacity: .6; }
 .page-nebel .legend > span { white-space: nowrap; }
 .fogbtns .locate { font-size: .9rem; }
 @media (max-width: 480px) { .page-karte .toolbar { flex-wrap: nowrap; gap: 8px 10px; } .page-karte .segwrap { gap: 5px; } .page-karte .seg button { padding: 6px 8px; } .page-karte .seglab { font-size: .84rem; } }
+@media (max-width: 480px) { .page-nebel .toolbar { flex-wrap: wrap; } }
