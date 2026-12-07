@@ -8,7 +8,7 @@ Statische Web-App, läuft komplett im Browser, gehostet auf GitHub Pages. Alle G
 
 1. Punkt per Karte oder Adresssuche wählen.
 2. Horizont aus Gelände (bis 150 km) und Oberflächenmodell (Bäume, Gebäude bis 1 km).
-3. Sonnenbahn des gewählten Tages im Panorama, Histogramm in 5-Minuten-Schritten, Jahresübersicht.
+3. Sonnenbahn des gewählten Tages im Panorama, Kennzahlen des Tages, Jahresübersicht.
 
 Geplant: Schattenkarte mit Zeitschieber und Tagesablauf (Funktion 2), Panorama-Sicht mit Berglinie (Funktion 3).
 

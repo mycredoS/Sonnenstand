@@ -1,12 +1,12 @@
 // Funktion 2: Sonne/Schatten auf der Karte für einen Tag, mit Zeitregler und Tagesablauf.
-import * as terrain from './terrain.js?v=202612071246';
-import { Dsm } from './dsm.js?v=202612071246';
-import { wgs84ToLv95, lv95ToWgs84 } from './lv95.js?v=202612071246';
-import { sunPosition, refraction, zurichOffsetMinutes, dayTrack } from './sun.js?v=202612071246';
-import { computeHorizon, horizonAt, BANDS } from './horizon.js?v=202612071246';
-import { mapMessage, mapHint, locateButton } from './ui.js?v=202612071246';
+import * as terrain from './terrain.js?v=202612071449';
+import { Dsm } from './dsm.js?v=202612071449';
+import { wgs84ToLv95, lv95ToWgs84 } from './lv95.js?v=202612071449';
+import { sunPosition, refraction, zurichOffsetMinutes, dayTrack } from './sun.js?v=202612071449';
+import { computeHorizon, horizonAt, BANDS } from './horizon.js?v=202612071449';
+import { mapMessage, mapHint, locateButton } from './ui.js?v=202612071449';
 import { createFog } from './fog.js?v=x';
-import { ShadowRenderer } from './shadowgl.js?v=202612071246';
+import { ShadowRenderer } from './shadowgl.js?v=202612071449';
 
 const $ = (id) => document.getElementById(id);
 const RAD = Math.PI / 180;

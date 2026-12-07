@@ -1,8 +1,8 @@
-import { computeHorizon, horizonAt } from './horizon.js?v=202612071246';
-import { dayTrack } from './sun.js?v=202612071246';
-import { mapMessage, locateButton } from './ui.js?v=202612071246';
-import { wgs84ToLv95 } from './lv95.js?v=202612071246';
-import { drawPanorama, drawHistogram, drawYear, fmtHM } from './charts.js?v=202612071246';
+import { computeHorizon, horizonAt } from './horizon.js?v=202612071449';
+import { dayTrack } from './sun.js?v=202612071449';
+import { mapMessage, locateButton } from './ui.js?v=202612071449';
+import { wgs84ToLv95 } from './lv95.js?v=202612071449';
+import { drawPanorama, drawYear, fmtHM } from './charts.js?v=202612071449';
 
 const $ = (id) => document.getElementById(id);
 const state = { lat: null, lon: null, hz: null, date: null, year: null, yearDays: {}, showObst: true, zoom: false };
@@ -202,7 +202,6 @@ function renderDay() {
   if (md !== '5-21') refs.push({ track: june, label: '21. Juni', end: true });
   if (md !== '11-21') refs.push({ track: dayTrack(y, 11, 21, state.lat, state.lon, 5), label: '21. Dez.' });
   drawPanorama($('pano'), hz, track, refs, { showObst: state.showObst, zoom: state.zoom, juneTrack: june });
-  drawHistogram($('hist'), c.bins, 5);
   $('kSun').textContent = fmtHM(c.sun) + ' h';
   $('kAstro').textContent = fmtHM(c.astro) + ' h';
   $('kTerr').textContent = fmtHM(c.terr) + ' h';
