@@ -217,3 +217,21 @@ export function heightAt(lat, lon, z) {
   }
   return NaN;
 }
+
+// Lädt alle Kacheln einer Stufe, die ein Rechteck (Grad) schneiden, und macht sie für heightAt verfügbar.
+export async function prefetchBox(latMin, lonMin, latMax, lonMax, z) {
+  const [x0, y0] = tileXY(latMin, lonMin, z);
+  const [x1, y1] = tileXY(latMax, lonMax, z);
+  const ps = [];
+  for (let x = x0; x <= x1; x++) {
+    for (let y = y0; y <= y1; y++) {
+      ps.push((async () => {
+        let zz = z, xx = x, yy = y;
+        let t = await fetchTile(zz, xx, yy);
+        while (!t && zz > 6) { zz--; xx >>= 1; yy >>= 1; t = await fetchTile(zz, xx, yy); }
+        if (t) resolved.set(`${t.z}/${t.x}/${t.y}`, t);
+      })());
+    }
+  }
+  await Promise.all(ps);
+}

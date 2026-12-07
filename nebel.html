@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sonnenstand – Hochnebel</title>
+<meta name="description" content="Wo liegt man heute über dem Hochnebel? Schätzung der Nebelobergrenze aus Messungen von MeteoSchweiz.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://wmts.geo.admin.ch; connect-src https://3d.geo.admin.ch https://data.geo.admin.ch https://api3.geo.admin.ch; worker-src 'self' blob:; base-uri 'none'; form-action 'none'">
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css?v=202612071151">
+<link rel="stylesheet" href="css/style.css?v=202612071151">
+</head>
+<body class="page-nebel">
+<header id="top">
+  <h1>Sonnenstand</h1>
+  <nav class="tabs"><a href="index.html"><span class="tl">Sonne an einem </span>Punkt</a><a href="karte.html">Schatten<span class="tl">karte</span></a><a href="nebel.html" aria-current="page">Hochnebel</a><a href="info.html" class="tab-info">Info</a></nav>
+</header>
+<main>
+  <p class="sub">Wo ist man heute über dem Hochnebel? Geschätzt aus den Sonnenmessungen der MeteoSchweiz-Stationen.</p>
+  <p id="verdict" class="verdict" role="status">Lade Messungen von MeteoSchweiz …</p>
+  <section class="mapwrap">
+    <div class="mapbox"><div id="map" class="map-tall" aria-label="Karte Hochnebel"></div></div>
+  </section>
+  <section class="controls">
+    <label class="fogrow">Nebelobergrenze <b id="fogVal">–</b>
+      <input id="fog" type="range" min="300" max="2000" step="10" value="300" aria-label="Nebelobergrenze in Metern über Meer">
+    </label>
+    <div class="fogbtns"><button id="fogEst" type="button" class="locate">Schätzung übernehmen</button><button id="fogOff" type="button" class="locate">Kein Nebel</button></div>
+    <div class="legend"><span><span class="sw sw-fog"></span>Nebel (Gelände unter der Obergrenze)</span> <span><span class="dot dot-sun"></span>Station mit Sonne</span> <span><span class="dot dot-grey"></span>ohne Sonne</span> <span><span class="dot dot-mixed"></span>teilweise</span> <span><span class="dot dot-na"></span>keine Angabe</span></div>
+    <p id="detail" class="small"></p>
+    <p class="small">Annahmen: «Ohne Sonne» kann auch andere Bewölkung bedeuten. Die Schätzung nutzt nur Stationen auf der Alpennordseite (Jura, Mittelland, Voralpen) und gilt nur tagsüber. Die Nebelfläche ist vereinfacht: alles Gelände unter der Obergrenze in diesem Gebiet. Mehr unter <a href="info.html#nebel">Info</a>.</p>
+    <p class="small meta" id="meta"></p>
+  </section>
+</main>
+<footer>
+  Messdaten: Quelle MeteoSchweiz · Geodaten © <a href="https://www.swisstopo.admin.ch/" target="_blank" rel="noopener">swisstopo</a> ·
+  Karte: <a href="https://leafletjs.com/" target="_blank" rel="noopener">Leaflet</a>
+</footer>
+<script src="js/header.js?v=202612071151"></script>
+<script src="vendor/leaflet/leaflet.js?v=202612071151"></script>
+<script type="module" src="js/nebel.js?v=202612071151"></script>
+</body>
+</html>

@@ -151,3 +151,17 @@ body.busy .shadow-canvas { opacity: .6; }
 .timebar .hours { margin: 0 10px 2px; height: 16px; }
 .linkbtn { font: inherit; font-size: .85rem; background: none; border: 0; padding: 4px 0 0; color: var(--text2); text-decoration: underline; cursor: pointer; }
 @media (max-width: 600px) { .map-tall { height: 70vh !important; } .timebar { left: 4px; right: 4px; padding: 4px 8px 0; } .where { flex-basis: 100%; font-size: .8rem; } }
+/* Hochnebel */
+.verdict { margin: 4px 0 10px; padding: 10px 12px; border-radius: 8px; background: var(--surface); border: 1px solid var(--line); }
+.fogrow { display: block; margin: 12px 0 4px; }
+.fogrow input { display: block; width: 100%; margin-top: 6px; }
+.fogbtns { display: flex; gap: 8px; margin: 6px 0 10px; }
+.fogbtns .locate { padding: 8px 12px; }
+.fogbtns .locate[hidden] { display: none; }
+.sw-fog { background: #eef1f5; border: 1px solid #9aa3ad; }
+.dot { display: inline-block; width: 11px; height: 11px; border-radius: 50%; margin-right: 4px; vertical-align: middle; border: 1.5px solid; }
+.dot-sun { background: #f5c400; border-color: #8a6d00; } .dot-grey { background: #8a8f98; border-color: #3d4148; }
+.dot-mixed { background: #d9cf9a; border-color: #6b6440; } .dot-na { background: #fff; border-color: #8a8f98; }
+@media (max-width: 480px) { .tabs .tl { display: none; } .tabs a { padding: 8px 9px; white-space: nowrap; } }
+.page-nebel .legend > span { white-space: nowrap; }
+.fogbtns .locate { font-size: .9rem; }
