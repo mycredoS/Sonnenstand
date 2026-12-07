@@ -6,8 +6,8 @@
 <title>Sonnenstand – Schattenkarte</title>
 <meta name="description" content="Sonne und Schatten auf der Landeskarte für jeden Tag und jede Uhrzeit, berechnet aus swisstopo-Höhenmodellen.">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://wmts.geo.admin.ch; connect-src https://3d.geo.admin.ch https://data.geo.admin.ch https://api3.geo.admin.ch; worker-src 'self' blob:; base-uri 'none'; form-action 'none'">
-<link rel="stylesheet" href="vendor/leaflet/leaflet.css?v=202612071233">
-<link rel="stylesheet" href="css/style.css?v=202612071233">
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css?v=202612071244">
+<link rel="stylesheet" href="css/style.css?v=202612071244">
 </head>
 <body class="page-karte">
 <header id="top">
@@ -29,7 +29,7 @@
           <span id="sunWhere" class="small where"></span>
         </div>
         <div class="timetrack"><div id="timeGrad" class="timegrad"></div><input id="time" type="range" min="0" max="1439" step="1" value="720" aria-label="Uhrzeit"></div>
-        <div class="hours" aria-hidden="true"><span style="left:0%">0h</span><span style="left:25%">6h</span><span style="left:50%">12h</span><span style="left:75%">18h</span><span style="left:100%">24h</span></div>
+        <div class="hours" aria-hidden="true"><span style="left:0%">0h</span><span style="left:12.5%">3h</span><span style="left:25%">6h</span><span style="left:37.5%">9h</span><span style="left:50%">12h</span><span style="left:62.5%">15h</span><span style="left:75%">18h</span><span style="left:87.5%">21h</span><span style="left:100%">24h</span></div>
       </div>
     </div>
     <p class="coords"><span id="status" class="status" role="status"></span></p>
@@ -62,9 +62,9 @@
   Karte: <a href="https://leafletjs.com/" target="_blank" rel="noopener">Leaflet</a> ·
   <a href="https://github.com/mycredoS/Sonnenstand" target="_blank" rel="noopener">Quellcode</a>
 </footer>
-<script src="js/header.js?v=202612071233"></script>
-<script src="vendor/leaflet/leaflet.js?v=202612071233"></script>
-<script src="vendor/geotiff/geotiff.js?v=202612071233"></script>
-<script type="module" src="js/karte.js?v=202612071233"></script>
+<script src="js/header.js?v=202612071244"></script>
+<script src="vendor/leaflet/leaflet.js?v=202612071244"></script>
+<script src="vendor/geotiff/geotiff.js?v=202612071244"></script>
+<script type="module" src="js/karte.js?v=202612071244"></script>
 </body>
 </html>

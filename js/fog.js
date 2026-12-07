@@ -7,8 +7,8 @@
 //  - Station «mit Sonne»: in der letzten Stunde mind. 20 min Sonnenschein; «ohne Sonne»: 0 min,
 //    obwohl die Sonne dort mind. 5° hoch steht.
 //  - Nur Stationen der Alpennordseite (Polygon unten, grob von Hand gezogen).
-import { sunPosition } from './sun.js?v=202612071233';
-import { prefetchBox, heightAt } from './terrain.js?v=202612071233';
+import { sunPosition } from './sun.js?v=202612071244';
+import { prefetchBox, heightAt } from './terrain.js?v=202612071244';
 
 const BASE = 'https://data.geo.admin.ch/ch.meteoschweiz.ogd-smn/';
 
