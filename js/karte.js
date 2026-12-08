@@ -1,12 +1,12 @@
 // Funktion 2: Sonne/Schatten auf der Karte für einen Tag, mit Zeitregler und Tagesablauf.
-import * as terrain from './terrain.js?v=202612071646';
-import { Dsm } from './dsm.js?v=202612071646';
-import { wgs84ToLv95, lv95ToWgs84 } from './lv95.js?v=202612071646';
-import { sunPosition, refraction, zurichOffsetMinutes, dayTrack } from './sun.js?v=202612071646';
-import { computeHorizon, horizonAt, BANDS } from './horizon.js?v=202612071646';
-import { mapMessage, mapHint, locateButton } from './ui.js?v=202612071646';
+import * as terrain from './terrain.js?v=202612080700';
+import { Dsm } from './dsm.js?v=202612080700';
+import { wgs84ToLv95, lv95ToWgs84 } from './lv95.js?v=202612080700';
+import { sunPosition, refraction, zurichOffsetMinutes, dayTrack } from './sun.js?v=202612080700';
+import { computeHorizon, horizonAt, BANDS } from './horizon.js?v=202612080700';
+import { mapMessage, mapHint, locateButton } from './ui.js?v=202612080700';
 import { createFog } from './fog.js?v=x';
-import { ShadowRenderer } from './shadowgl.js?v=202612071646';
+import { ShadowRenderer } from './shadowgl.js?v=202612080700';
 
 const $ = (id) => document.getElementById(id);
 const RAD = Math.PI / 180;
@@ -18,7 +18,9 @@ const state = {
 
 // ---------- Karte ----------
 const params = new URLSearchParams(location.hash.slice(1));
-const map = L.map('map', { zoomControl: true, zoomSnap: 0.5 }).setView([46.8205, 8.4013], 14);
+// Startausschnitt ohne Ortsangabe im Link: Eigenthal LU (swisstopo-Namensverzeichnis)
+const HOME = [47.00739, 8.21856];
+const map = L.map('map', { zoomControl: true, zoomSnap: 0.5 }).setView(HOME, document.body.dataset.fog === 'on' ? 13 : 14);
 const wmts = (layer, ext) => `https://wmts.geo.admin.ch/1.0.0/${layer}/default/current/3857/{z}/{x}/{y}.${ext}`;
 const attr = '© <a href="https://www.swisstopo.admin.ch/" target="_blank" rel="noopener">swisstopo</a>';
 const grau = L.tileLayer(wmts('ch.swisstopo.pixelkarte-grau', 'jpeg'), { maxNativeZoom: 18, maxZoom: 19, minZoom: 8, attribution: attr });
@@ -471,15 +473,21 @@ if (!shadowOn) applyShadow();
 // ---------- Umschalter Hochnebel (MeteoSchweiz-Stationen, nur heute) ----------
 const fog = createFog(map, { onProgress: (d, n) => mapMsg.show(`Lade Messungen von MeteoSchweiz: ${d}/${n}`) });
 const todayZh = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Zurich' });
+const manualInput = $('fogManual');
+const manualTop = () => { const v = manualInput ? parseFloat(manualInput.value) : NaN; return v > 0 ? Math.round(v) : null; };
 async function updateFog() {
   const note = $('fogNote');
   document.querySelector('.fog-leg').hidden = !fogOn;
   if (!fogOn) { fog.disable(); note.hidden = true; return; }
   note.hidden = false;
+  const man = manualTop();
+  fog.setManual(man);
+  const manTxt = man ? `<b>Von Hand eingestellt: Hochnebel bis ${man} m ü. M.</b> ` : '';
   fogIsToday = !!state.date && state.date.toISOString().slice(0, 10) === todayZh();
-  if (state.date && state.date.toISOString().slice(0, 10) !== todayZh()) {
+  if (!fogIsToday) {
+    if (man) { fog.showManual(); note.innerHTML = manTxt + 'Für dieses Datum gibt es keine Messungen; das Feld leeren, um ihn auszublenden.'; return; }
     fog.disable();
-    note.textContent = 'Hochnebel gibt es nur für heute: Er stammt aus den aktuellen Messungen von MeteoSchweiz. Wähle das heutige Datum.';
+    note.textContent = 'Hochnebel gibt es nur für heute: Er stammt aus den aktuellen Messungen von MeteoSchweiz. Wähle das heutige Datum oder gib oben eine Nebelgrenze von Hand ein.';
     return;
   }
   note.textContent = 'Lade Messungen von MeteoSchweiz …';
@@ -487,11 +495,23 @@ async function updateFog() {
     const r = await fog.enable();
     mapMsg.hide();
     if (!fogOn) { fog.disable(); return; }
-    note.innerHTML = r.html + ' <a href="info.html#nebel">Wie geschätzt wird</a>';
+    note.innerHTML = manTxt + (man ? 'Zum Vergleich die Schätzung: ' : '') + r.html + ' <a href="info.html#nebel">Wie geschätzt wird</a>';
   } catch (e) {
     mapMsg.hide();
+    if (man) { fog.showManual(); note.innerHTML = manTxt + 'Die Messdaten von MeteoSchweiz konnten nicht geladen werden.'; return; }
     note.textContent = 'Die Messdaten von MeteoSchweiz konnten nicht geladen werden (' + e.message + ').';
   }
+}
+if (manualInput) {
+  let mt = null;
+  const onManual = () => {
+    clearTimeout(mt);
+    mt = setTimeout(() => {
+      if (manualTop() && !fogOn) document.querySelector('#tFog [data-v=on]').click(); else updateFog();
+    }, 400);
+  };
+  manualInput.addEventListener('input', onManual);
+  manualInput.addEventListener('change', onManual);
 }
 const fogBtns = [...document.querySelectorAll('#tFog button')];
 fogBtns.forEach((bt) => bt.addEventListener('click', () => {

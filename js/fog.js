@@ -7,8 +7,8 @@
 //  - Station «mit Sonne»: in der letzten Stunde mind. 20 min Sonnenschein; «ohne Sonne»: 0 min,
 //    obwohl die Sonne dort mind. 5° hoch steht.
 //  - Nur Stationen der Alpennordseite (Polygon unten, grob von Hand gezogen).
-import { sunPosition } from './sun.js?v=202612071646';
-import { prefetchBox, heightAt } from './terrain.js?v=202612071646';
+import { sunPosition } from './sun.js?v=202612080700';
+import { prefetchBox, heightAt } from './terrain.js?v=202612080700';
 
 const BASE = 'https://data.geo.admin.ch/ch.meteoschweiz.ogd-smn/';
 
@@ -209,16 +209,21 @@ export function createFog(map, { onProgress } = {}) {
     for (const s of st) s.c = classify(s, w);
     return { st, w, est: estimate(st) };
   }
+  let manual = null, autoTop = 0;
+  const repaint = () => { fogTop = manual || autoTop; for (const t of tiles.values()) paint(t); };
   return {
     async enable() {
       if (!result) result = analyse();
       const r = await result;
       drawStations(stationLayer, r.st);
-      fogTop = r.est && r.est.ok ? Math.round(r.est.top / 10) * 10 : 0;
-      for (const t of tiles.values()) paint(t);
+      autoTop = r.est && r.est.ok ? Math.round(r.est.top / 10) * 10 : 0;
+      repaint();
       fogLayer.addTo(map); stationLayer.addTo(map);
       return describe(r);
     },
+    // Nur die von Hand eingegebene Grenze zeigen (ohne Messungen), z. B. an einem anderen Tag
+    showManual() { autoTop = 0; repaint(); stationLayer.remove(); fogLayer.addTo(map); },
+    setManual(h) { manual = h > 0 ? h : null; repaint(); },
     disable() { fogLayer.remove(); stationLayer.remove(); },
   };
 }

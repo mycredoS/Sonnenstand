@@ -6,8 +6,8 @@
 <title>Sonnenstand – Hochnebel</title>
 <meta name="description" content="Sonne und Schatten auf der Landeskarte für jeden Tag und jede Uhrzeit, berechnet aus swisstopo-Höhenmodellen.">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://wmts.geo.admin.ch; connect-src https://3d.geo.admin.ch https://data.geo.admin.ch https://api3.geo.admin.ch; worker-src 'self' blob:; base-uri 'none'; form-action 'none'">
-<link rel="stylesheet" href="vendor/leaflet/leaflet.css?v=202612071646">
-<link rel="stylesheet" href="css/style.css?v=202612071646">
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css?v=202612080700">
+<link rel="stylesheet" href="css/style.css?v=202612080700">
 </head>
 <body class="page-karte page-nebel" data-fog="on" data-shadow="off">
 <header id="top">
@@ -17,7 +17,7 @@
 <main>
   <section class="mapwrap">
     <div class="searchbox">
-      <div class="searchrow"><input id="search" type="search" placeholder="Adresse oder Ort suchen …" autocomplete="off" aria-label="Adresse suchen"><button id="locate" type="button" class="locate" title="Mein Standort" aria-label="Mein Standort">◎ <span>Mein Standort</span></button></div>
+      <div class="searchrow"><input id="search" type="search" placeholder="Adresse oder Ort suchen …" autocomplete="off" aria-label="Adresse suchen"><input id="fogManual" class="fogmanual" type="number" inputmode="numeric" min="200" max="4000" step="10" placeholder="Nebel m" title="Hochnebelgrenze von Hand (m ü. M.), leer = automatisch" aria-label="Hochnebelgrenze von Hand in Metern über Meer, leer bedeutet automatisch"><button id="locate" type="button" class="locate" title="Mein Standort" aria-label="Mein Standort">◎ <span>Mein Standort</span></button></div>
       <ul id="results" class="results"></ul>
     </div>
     <div class="mapbox">
@@ -64,9 +64,9 @@
   Karte: <a href="https://leafletjs.com/" target="_blank" rel="noopener">Leaflet</a> ·
   <a href="https://github.com/mycredoS/Sonnenstand" target="_blank" rel="noopener">Quellcode</a>
 </footer>
-<script src="js/header.js?v=202612071646"></script>
-<script src="vendor/leaflet/leaflet.js?v=202612071646"></script>
-<script src="vendor/geotiff/geotiff.js?v=202612071646"></script>
-<script type="module" src="js/karte.js?v=202612071646"></script>
+<script src="js/header.js?v=202612080700"></script>
+<script src="vendor/leaflet/leaflet.js?v=202612080700"></script>
+<script src="vendor/geotiff/geotiff.js?v=202612080700"></script>
+<script type="module" src="js/karte.js?v=202612080700"></script>
 </body>
 </html>

@@ -1,8 +1,8 @@
-import { computeHorizon, horizonAt } from './horizon.js?v=202612071646';
-import { dayTrack } from './sun.js?v=202612071646';
-import { mapMessage, locateButton } from './ui.js?v=202612071646';
-import { wgs84ToLv95 } from './lv95.js?v=202612071646';
-import { drawPanorama, drawYear, fmtHM } from './charts.js?v=202612071646';
+import { computeHorizon, horizonAt } from './horizon.js?v=202612080700';
+import { dayTrack } from './sun.js?v=202612080700';
+import { mapMessage, locateButton } from './ui.js?v=202612080700';
+import { wgs84ToLv95 } from './lv95.js?v=202612080700';
+import { drawPanorama, drawYear, fmtHM } from './charts.js?v=202612080700';
 
 const $ = (id) => document.getElementById(id);
 const state = { lat: null, lon: null, hz: null, date: null, year: null, yearDays: {}, showObst: true, zoom: false };
@@ -258,5 +258,7 @@ function updateHash() {
   if (m[2] && /^\d{4}-\d{2}-\d{2}$/.test(m[2])) d = new Date(m[2] + 'T00:00:00Z');
   setDate(d);
   const lat = parseFloat(m[0]), lon = parseFloat(m[1]);
-  if (Number.isFinite(lat) && Number.isFinite(lon)) { map.setView([lat, lon], 14); setPoint(lat, lon, false); reverseLabel(lat, lon); }
+  // Ohne Ort im Link: Eigenthal LU (swisstopo-Namensverzeichnis)
+  const [la, lo] = Number.isFinite(lat) && Number.isFinite(lon) ? [lat, lon] : [47.00739, 8.21856];
+  map.setView([la, lo], 14); setPoint(la, lo, false); reverseLabel(la, lo);
 })();
